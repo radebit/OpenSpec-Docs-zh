@@ -3,42 +3,43 @@
   <div class="section-header">
     <span class="section-tag">工作流</span>
     <h2>常见工作流模式</h2>
-    <p>按场景选择工作流。此页 <code>/opsx:</code> 调用示意使用 Claude Code 写法，其他工具见<a href="#tool-invocation">调用方式</a>。</p>
+    <p>按场景选择工作流。此页 skill 调用（如 <code>/openspec-propose</code>）使用 Claude Code 写法，其他工具见<a href="#tool-invocation">调用方式</a>。</p>
   </div>
 
   <div class="workflow-modes">
     <div class="wf-mode">
       <div class="wf-mode-title">默认快速路径（core profile）</div>
       <div class="wf-flow">
-        <code>/opsx:propose</code>
+        <code>/openspec-propose</code>
         <span>→</span>
-        <code>/opsx:apply</code>
+        <code>/openspec-apply-change</code>
         <span>→</span>
-        <code>/opsx:sync</code>
+        <code>/openspec-sync-specs</code><span>（可选）</span>
         <span>→</span>
-        <code>/opsx:archive</code>
+        <code>/openspec-archive-change</code>
       </div>
-      <p>新安装默认 core：propose、explore、apply、update、sync、archive，共六个工作流。规划生成后先审查，再授权 apply；任务完成不自动 verify 或归档。</p>
+      <p>新安装默认 core：<code>openspec-propose</code>、<code>openspec-explore</code>、<code>openspec-apply-change</code>、<code>openspec-update-change</code>、<code>openspec-sync-specs</code>、<code>openspec-archive-change</code>，共六个工作流，另有入口 router <code>/openspec</code>。规划生成后先审查，再授权实现；任务完成不自动验证或归档。</p>
     </div>
     <div class="wf-mode">
       <div class="wf-mode-title">扩展工作流（自定义选择）</div>
       <div class="wf-flow">
-        <code>/opsx:new</code>
+        <code>/openspec-new-change</code>
         <span>→</span>
-        <code>/opsx:ff</code>
+        <code>/openspec-continue-change</code>
+        <span>→ 多次审查 →</span>
+        <code>/openspec-apply-change</code>
         <span>→</span>
-        <code>/opsx:apply</code>
+        <code>/openspec-verify-change</code>
         <span>→</span>
-        <code>/opsx:verify</code>
-        <span>→</span>
-        <code>/opsx:archive</code>
+        <code>/openspec-archive-change</code>
       </div>
       <div class="code-block" style="margin-top:12px">
-        <div class="code-header"><span>启用扩展工作流</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        <div class="code-header"><span>终端：启用扩展工作流</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
         <pre><code>openspec config profile
 openspec update</code></pre>
       </div>
-      <p>new、continue、ff、verify、bulk-archive、onboard 需在 custom profile 中启用，再运行终端 <code>openspec update</code> 刷新集成。</p>
+      <p><code>openspec-new-change</code> 创建变更后，多次调用 <code>openspec-continue-change</code>，每次推进一个产物并审查。<code>openspec-ff-change</code> 本身可创建新变更并一次生成实现所需规划，无需先调用 new-change；明确继续已有变更时也可补齐规划。</p>
+      <p><code>openspec-new-change</code>、<code>openspec-continue-change</code>、<code>openspec-ff-change</code>、<code>openspec-verify-change</code>、<code>openspec-bulk-archive-change</code>、<code>openspec-onboard</code> 需在 custom profile 中启用，再运行终端 <code>openspec update</code> 刷新。所有有工作流的 profile 都包含 router <code>/openspec</code>。</p>
     </div>
   </div>
 
@@ -48,16 +49,16 @@ openspec update</code></pre>
         <span class="wf-pattern-icon">⚡</span> 快速功能（清晰需求）
       </div>
       <div class="wf-flow-compact">
-        <code>/opsx:new</code> → <code>/opsx:ff</code> → <code>/opsx:apply</code> → <code>/opsx:verify</code> → <code>/opsx:archive</code>
+        <code>/openspec-propose</code> → <code>/openspec-apply-change</code> → 可选 <code>/openspec-sync-specs</code> → <code>/openspec-archive-change</code>
       </div>
-      <p class="wf-use-when">适用于：中小型功能、Bug 修复、直接明了的变更</p>
+      <p class="wf-use-when">适用于：中小型功能、Bug 修复、直接明了的变更。启用扩展后，也可用 <code>/openspec-ff-change</code> 直接创建变更与规划，再审查并授权实现。</p>
     </div>
     <div class="wf-pattern">
       <div class="wf-pattern-title">
         <span class="wf-pattern-icon">🔍</span> 探索式（需求不明确）
       </div>
       <div class="wf-flow-compact">
-        <code>/opsx:explore</code> → <code>/opsx:new</code> → <code>/opsx:continue</code> → ... → <code>/opsx:apply</code>
+        <code>/openspec-explore</code> → <code>/openspec-new-change</code> → 多次 <code>/openspec-continue-change</code> → <code>/openspec-apply-change</code>
       </div>
       <p class="wf-use-when">适用于：性能优化、调试、架构决策、需求不清晰</p>
     </div>
@@ -66,35 +67,35 @@ openspec update</code></pre>
         <span class="wf-pattern-icon">🔀</span> 并行变更（多任务）
       </div>
       <div class="wf-flow-compact">
-        变更 A 进行中时 → 切换上下文 → 同时处理变更 B → <code>/opsx:bulk-archive</code>
+        变更 A 进行中时 → 切换上下文 → 同时处理变更 B → <code>/openspec-bulk-archive-change</code>
       </div>
       <p class="wf-use-when">适用于：并行工作流、紧急中断、团队协作。批量归档先展示冲突方案并确认，不凭任务全勾自动归档。</p>
     </div>
     <div class="wf-pattern">
       <div class="wf-pattern-title">原地规划修订（已有变更）</div>
       <div class="wf-flow-compact">
-        发现规划矛盾 → <code>/opsx:update</code> → 逐项确认修订 → 审查 → 另行授权 <code>/opsx:apply</code>
+        发现规划矛盾 → <code>/openspec-update-change</code> → 逐项确认修订 → 审查 → 另行授权 <code>/openspec-apply-change</code>
       </div>
       <p class="wf-use-when">只修订现有规划，不写实现代码、不重建、不重置已勾任务。部分 glob 的缺失 capability 可确认后补齐；完全缺失产物另行创建。终端 <code>openspec update</code> 是刷新集成，不是此路径。</p>
     </div>
   </div>
 
   <div class="subsection">
-    <h3>何时使用 /opsx:ff 还是 /opsx:continue</h3>
+    <h3>何时使用 openspec-ff-change 还是 openspec-continue-change</h3>
     <div class="table-wrapper">
       <table class="doc-table">
         <thead><tr><th>场景</th><th>推荐使用</th></tr></thead>
         <tbody>
-          <tr><td>需求清晰，准备构建</td><td><code>/opsx:ff</code></td></tr>
-          <tr><td>探索中，想逐步审查</td><td><code>/opsx:continue</code></td></tr>
-          <tr><td>想在创建规范前迭代提案</td><td><code>/opsx:continue</code></td></tr>
-          <tr><td>时间紧迫，需要快速推进</td><td><code>/opsx:ff</code></td></tr>
-          <tr><td>复杂变更，需要精细控制</td><td><code>/opsx:continue</code></td></tr>
+          <tr><td>需求清晰，准备构建</td><td><code>/openspec-ff-change</code></td></tr>
+          <tr><td>探索中，想逐步审查</td><td><code>/openspec-continue-change</code></td></tr>
+          <tr><td>想在创建规范前迭代提案</td><td><code>/openspec-continue-change</code></td></tr>
+          <tr><td>时间紧迫，需要快速推进</td><td><code>/openspec-ff-change</code></td></tr>
+          <tr><td>复杂变更，需要精细控制</td><td><code>/openspec-continue-change</code></td></tr>
         </tbody>
       </table>
     </div>
     <div class="tip-box">
-      <strong>经验法则：</strong>如果你能预先描述完整范围，使用 <code>/opsx:ff</code>。如果你在过程中摸索，使用 <code>/opsx:continue</code>。
+      <strong>经验法则：</strong>能预先描述完整范围时，使用 <code>/openspec-ff-change</code> 创建变更与规划。需要逐步审查时，先用 <code>/openspec-new-change</code> 创建变更，再多次调用 <code>/openspec-continue-change</code>。
     </div>
   </div>
 
@@ -111,15 +112,15 @@ openspec update</code></pre>
       <div class="bp-item">
         <div class="bp-num">02</div>
         <div class="bp-content">
-          <h4>需求不明确时使用 explore</h4>
+          <h4>需求不明确时使用 openspec-explore</h4>
           <p>默认只研究；明确授权后可在当前探索中捕获指定规划产物。捕获规划不授权实现，自定义 Schema 不创建其未定义的文件。</p>
         </div>
       </div>
       <div class="bp-item">
         <div class="bp-num">03</div>
         <div class="bp-content">
-          <h4>归档前先 verify</h4>
-          <p>启用扩展 <code>/opsx:verify</code> 后检查实现与产物。缺少适用证据或 baseline 就是未验证，不计 PASS；这是建议性检查，不新增归档硬门槛。</p>
+          <h4>归档前先用 openspec-verify-change</h4>
+          <p>启用扩展 <code>/openspec-verify-change</code> 后检查实现与产物。缺少适用证据或 baseline 就是未验证，不计 PASS；这是建议性检查，不新增归档硬门槛。</p>
         </div>
       </div>
       <div class="bp-item">
@@ -157,13 +158,15 @@ openspec update</code></pre>
     <p>用项目配置保存默认 Schema、持久约束与文档指针，不把代码库快照塞进 context。</p>
     <ul class="styled-list">
       <li><strong>schema：</strong>设置默认工作流，省去每次传入 <code>--schema</code>。</li>
-      <li><strong>context：</strong>所有产物的共同项目约束；apply/archive 执行时也读取当前值。代码事实按需查源码，项目说明放文档并保留指针。</li>
+      <li><strong>context：</strong>所有产物的共同项目约束；<code>openspec-apply-change</code>/<code>openspec-archive-change</code> 执行时也读取当前值。代码事实按需查源码，项目说明放文档并保留指针。</li>
       <li><strong>rules：</strong>以 artifact ID 为键的字符串数组，只约束对应产物内容，不是执行步骤。</li>
       <li><strong>operations：</strong>只支持 <code>apply</code>、<code>archive</code> 的 <code>guidance</code> 字符串数组，提供执行建议，不改变产物规则或 CLI 状态。</li>
+      <li><strong>skillsScope：</strong><code>skillsScope: project</code> 保存团队的项目安装选择。<code>openspec update</code> 选择保留项目 skills 时写入，提交后团队不再重复被询问；手动删除此字段不会移动 skills。要改用全局安装，运行 <code>openspec init --scope global</code>，同时移除此字段。</li>
     </ul>
     <div class="code-block">
       <div class="code-header"><span>openspec/config.yaml</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <pre><code>schema: spec-driven
+skillsScope: project
 
 context: |
   公共 API 必须保持向后兼容，破坏性变更需明确批准。
@@ -188,6 +191,65 @@ operations:
     </div>
     <div class="tip-box">示例中的文档路径需换成项目实际路径。执行时 <code>context</code> 与 <code>operationGuidance</code> 分开返回；建议与内置流程、用户选择或 CLI 控制值冲突时不执行并说明，不能据此跳过 blocked 状态或证明任务完成。除非另有授权，不把这些文本复制进产物或代码。</div>
     <p><strong>遗留 <code>openspec/project.md</code>：</strong>先人工 review，将持久约束和文档指针迁入 <code>config.yaml</code>，项目说明留在项目文档。init/update 不自动迁移或删除该文件，核对后再决定保留或移除。</p>
+  </div>
+
+  <div class="subsection" id="lifecycle-actions">
+    <h3>Lifecycle actions：在工作流检查点添加动作</h3>
+    <p><code>lifecycle</code> 定义可复用的 agent 指令及触发时机。CLI 只返回指令，不执行动作；由 skill 使用 agent 当前工具、权限和上下文处理。</p>
+    <ul class="styled-list">
+      <li><strong>actions：</strong><code>lifecycle.actions</code> 是 action ID 到动作的映射。ID 使用 kebab-case，例如 <code>review-plan</code>；<code>instructions</code> 必填且为非空字符串。</li>
+      <li><strong>title / description：</strong>可选，但提供时必须为非空字符串。<code>title</code> 默认使用 action ID，确认动作时展示标题和描述。</li>
+      <li><strong>triggers：</strong>列表中的每项必须包含 <code>on</code>（hook）、<code>action</code>（已定义的 ID）、<code>mode</code>（<code>suggest</code> 或 <code>auto</code>）。同一 hook 按 trigger 声明顺序处理；一个动作可绑定多个 hook。</li>
+      <li><strong>suggest：</strong>先展示动作并等待确认，接受才执行，拒绝则跳过。答复前不推进后续动作或文件修改。</li>
+      <li><strong>auto：</strong>不另行询问是否运行，但仍遵守工具权限；缺少必要输入时仍可询问。</li>
+    </ul>
+    <div class="table-wrapper">
+      <table class="doc-table">
+        <thead><tr><th>内置 hook</th><th>触发时机</th></tr></thead>
+        <tbody>
+          <tr><td><code>change.create.before</code></td><td>创建变更目录前。</td></tr>
+          <tr><td><code>change.create.completed</code></td><td>变更目录成功创建后立即处理，先于任何规划产物写入，不是规划完成后。</td></tr>
+          <tr><td><code>change.apply.before</code></td><td>工作处于 <code>ready</code> 时，开始或恢复实现前；<code>blocked</code> 或 <code>all_done</code> 不运行此 hook。</td></tr>
+          <tr><td><code>change.apply.completed</code></td><td>有任务跟踪时为 <code>all_done</code>；无任务跟踪时为实现完成且未暂停。阻塞或暂停不触发。</td></tr>
+          <tr><td><code>change.archive.before</code></td><td>在需要的归档确认之后、同步 specs 或移动目录之前；不做同步也处理。</td></tr>
+          <tr><td><code>change.archive.completed</code></td><td>变更移动到归档目录之后，即使未同步 specs。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span>openspec/config.yaml：可选的实现前规划审查</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <pre><code>lifecycle:
+  actions:
+    review-plan:
+      title: 审查规划覆盖情况
+      description: 报告尚未覆盖的验收标准，不修改源码。
+      instructions: |
+        读取当前变更的规划产物和其中明确列出的验收标准。
+        对照实现任务，报告未覆盖的验收标准及对应依据。
+        缺少产物或验收标准时说明限制，不推测补全。
+        只报告结果，不修改源码、规划或配置。
+        如发现缺口，询问用户如何继续。
+  triggers:
+    - on: change.apply.before
+      action: review-plan
+      mode: suggest</code></pre>
+    </div>
+    <p>已有 <code>lifecycle:</code> 时合并动作和 trigger，不重复声明顶层块。<code>actions</code> 与 <code>triggers</code> 均可省略；<code>lifecycle</code> 只接受这两个键。</p>
+    <ul class="styled-list">
+      <li><strong>执行边界：</strong>没有 <code>command</code> 或 <code>policy</code> 键，需要调用脚本时写进 <code>instructions</code>。动作不是后台任务、CI 门禁或可靠事件投递；直接运行 <code>openspec new change</code>、<code>openspec archive</code> 不会执行动作。</li>
+      <li><strong>重复与中断：</strong>没有执行记录、自动重试或保证只运行一次（once）。恢复实现或重访已完成工作可能重复动作，指令应安全可重复；恢复已有变更不重放 Create，创建失败不处理 create.completed。</li>
+      <li><strong>指令快照：</strong>before 与 completed 在操作开始时一起读取，后续配置修改在下一次操作生效。动作共享当前上下文，不自动启动独立会话。</li>
+      <li><strong>自定义 hook：</strong>使用 <code>custom.</code> 加点分隔的 kebab-case 段，例如 <code>custom.security-review.completed</code>；自定义 skill 或编排器通过 <code>openspec lifecycle actions --at &lt;hook&gt;</code> 获取动作。</li>
+    </ul>
+    <h4>非法配置与 store</h4>
+    <p>未知键、重复 lifecycle/action ID 或相同 on/action trigger、非法 action ID/hook/mode、动作引用不存在、必填项缺失或空字符串、无法解析的 YAML/别名都会使整个 lifecycle 无效，不加载任何动作。</p>
+    <ul class="styled-list">
+      <li><strong>诊断：</strong><code>openspec lifecycle actions</code> 列出问题并非零退出；<code>openspec validate --all</code> 将 lifecycle 字段错误报告为失败的 <code>config/lifecycle</code> 项。文件不可读或 YAML 语法错误会在验证预检时直接失败；JSON 在 <code>status</code> 中报告 <code>unreadable_config</code> 或 <code>unparseable_config</code>。</li>
+      <li><strong>instructions：</strong><code>create</code>、<code>apply</code>、<code>archive</code> 指令仍以 0 退出。JSON 用 <code>lifecycleError</code> 替代 <code>lifecycle</code>，保留其余输出；文本显示 <code>### Lifecycle Config Error</code>。skill 报告问题并停止对应操作的文件写入，包括创建、实现或归档同步/移动。</li>
+      <li><strong>其他 commands：</strong>不消费 lifecycle 的 <code>list</code>、<code>status</code>、直接 <code>archive</code> 和产物级 <code>instructions &lt;artifact&gt;</code> 忽略此块，无论其是否合法。</li>
+      <li><strong>Store：</strong>只读取 store 的 <code>openspec/config.yaml</code>，不合并 repo 配置。通过 <code>store:</code> 选择 store 的 config-only repo pointer 禁止携带 <code>lifecycle</code>，否则报错并要求移入 store 配置；诊断时可加 <code>--store &lt;id&gt;</code>。</li>
+    </ul>
+    <p>查看<a href="#cli-lifecycle-actions">CLI lifecycle actions</a> 的查询方式。必须独立运行或阻止合并的检查应交给 CI，不依赖 agent 动作结果。</p>
   </div>
 
   <div class="subsection" id="customization-schema">
@@ -264,11 +326,10 @@ openspec schema validate with-review</code></pre>
   <div class="section-header">
     <span class="section-tag">集成</span>
     <h2>支持的 AI 工具</h2>
-    <p>当前 <code>AI_TOOLS</code> 注册 50 项（含通用目标），以下列出名称与 <code>--tools</code> ID。运行 <code>openspec init</code> 选择并配置；不是所有工具都有命令 adapter。</p>
+    <p>各工具使用相同的工作流技能。以下列出常用工具与 <code>--tools</code> ID；运行 <code>openspec init --help</code> 查看包含其他安装器工具的完整列表，或查阅<a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md" target="_blank" rel="noopener noreferrer">支持工具文档</a>。</p>
   </div>
 
   <div class="tools-grid">
-    <div class="tool-card">Amazon Q Developer<br><code>amazon-q</code></div>
     <div class="tool-card">Amp<br><code>amp</code></div>
     <div class="tool-card">Antigravity<br><code>antigravity</code></div>
     <div class="tool-card">AtomCode<br><code>atomcode</code></div>
@@ -319,30 +380,36 @@ openspec schema validate with-review</code></pre>
     <div class="tool-card">ZCode<br><code>zcode</code></div>
     <div class="tool-card">Other / Universal (shared .agents skills)<br><code>agents</code></div>
   </div>
-  <div class="tip-box"><code>windsurf</code> 是 <code>devin</code> 的兼容别名，不重复计入 50 项。<code>agents</code> 为未列出的助手提供共享 skills，不生成 <code>AGENTS.md</code>。</div>
+  <div class="tip-box"><code>windsurf</code> 是 <code>devin</code> 的兼容别名。Amazon Q Developer（<code>amazon-q</code>）已停用，请用 <code>openspec init --tools kiro</code> 安装 Kiro。<code>agents</code> 为未列出的助手提供共享 skills，不生成或修改 <code>AGENTS.md</code>。</div>
 
   <div class="subsection">
     <h3>集成路径与注意事项</h3>
+    <ul class="styled-list">
+      <li><strong>默认全局安装：</strong>共享 <code>~/.agents/skills/</code>，需要专用目录的工具使用其全局 skills 目录。安装与刷新会影响本机其他项目。</li>
+      <li><strong>项目安装：</strong><code>openspec init --scope project</code> 写入共享 <code>.agents/skills/</code>，特定工具目录按需 link/copy；Windows 项目安装使用 copy。团队选择见 <code>skillsScope: project</code>。</li>
+      <li><strong>离线安装：</strong>内置 skills 随 CLI 包提供，安装这些 skills 不需要网络或 Git，不从远程仓库下载。</li>
+    </ul>
     <div class="table-wrapper">
       <table class="doc-table">
         <thead><tr><th>工具</th><th>当前路径与注意事项</th></tr></thead>
         <tbody>
-          <tr><td>Codex</td><td>skills-only：<code>.agents/skills/</code>。</td></tr>
-          <tr><td>Antigravity</td><td>skills：<code>.agents/skills/</code>；命令：<code>.agents/workflows/opsx-*.md</code>。</td></tr>
-          <tr><td>Kilo Code</td><td>命令：<code>.kilo/command/opsx-*.md</code>；skills：<code>.kilocode/skills/</code>。</td></tr>
-          <tr><td>GitHub Copilot cloud</td><td>显式 opt-in：<code>openspec init --tools github-copilot --copilot-cloud</code>，记入 <code>githubCopilot.cloudAgent</code>。生成 <code>.github/workflows/copilot-setup-steps.yml</code> 与 <code>.github/agents/openspec.agent.md</code>，不生成 <code>AGENTS.md</code>；IDE 集成无需此选项。</td></tr>
-          <tr><td>MiniMax Code</td><td>全局 skills-only：<code>~/.minimax/skills/</code>，不是项目目录。安装与刷新会影响其他项目共享的 skills。</td></tr>
-          <tr><td>Hermes Agent</td><td>生成到项目 <code>.hermes/skills/</code>。Hermes 默认只读 <code>~/.hermes/skills</code>，需在 <code>~/.hermes/config.yaml</code> 的 <code>skills.external_dirs</code> 加入该项目 skills 的绝对路径。</td></tr>
+          <tr><td>Claude Code</td><td>项目共享 <code>.agents/skills/</code>，并在 <code>.claude/skills/</code> 为每个 skill 建立 link/copy。</td></tr>
+          <tr><td>Codex</td><td>项目直接读取共享 <code>.agents/skills/</code>。CLI/IDE 用 <code>$openspec-apply-change</code>，也可通过 <code>/skills</code> 选择。</td></tr>
+          <tr><td>Antigravity</td><td>项目直接读取共享 <code>.agents/skills/</code>；全局使用 <code>~/.gemini/config/skills/</code> 的 link/copy。</td></tr>
+          <tr><td>Kilo Code</td><td>项目直接读取共享 <code>.agents/skills/</code>。</td></tr>
+          <tr><td>GitHub Copilot</td><td>项目直接读取共享 <code>.agents/skills/</code>。Cloud 必须使用项目 scope 并显式 opt-in：<code>openspec init --scope project --tools github-copilot --copilot-cloud</code>，记入 <code>githubCopilot.cloudAgent</code>。生成 <code>.github/workflows/copilot-setup-steps.yml</code> 与 <code>.github/agents/openspec.agent.md</code>，不生成 <code>AGENTS.md</code>；IDE 集成无需 cloud 选项。</td></tr>
+          <tr><td>MiniMax Code</td><td>项目共享 <code>.agents/skills/</code>，另有 <code>.minimax/skills/</code> link/copy；全局使用 <code>~/.minimax/skills/</code>。</td></tr>
+          <tr><td>Hermes Agent</td><td>项目共享 <code>.agents/skills/</code>，另有 <code>.hermes/skills/</code> link/copy。Hermes v2026.6.5 及以后在项目中运行 <code>hermes skills trust</code> 才加载项目 skills；更早版本在 <code>~/.hermes/config.yaml</code> 设置 <code>skills.external_dirs</code> 为项目 skills 的绝对路径。</td></tr>
         </tbody>
       </table>
     </div>
     <div class="code-block">
-      <div class="code-header"><span>Hermes 配置示意（替换项目绝对路径）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <div class="code-header"><span>旧版 Hermes 配置示意（替换项目绝对路径）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <pre><code>skills:
   external_dirs:
     - /absolute/path/to/project/.hermes/skills</code></pre>
     </div>
-    <div class="tip-box">升级前备份自定义内容，使用终端 <code>openspec update --dry-run</code>（可加 <code>--json</code>）检查计划，再运行 update。具体旧生成文件可能整体删除，不能把所有清理项都当成只移除托管区块。</div>
+    <div class="tip-box">刷新前备份自定义内容，用终端 <code>openspec update --dry-run</code>（可加 <code>--json</code>）检查计划，再运行 update。内置 skill 文件夹会整体替换，手改内容或旁放文件不保证保留；自定义 skill 应使用不同名称。</div>
   </div>
 
   <div class="subsection">
@@ -350,11 +417,14 @@ openspec schema validate with-review</code></pre>
     <p>用于 CI/CD 或脚本化安装，可使用 <code>--tools</code> 和 <code>--profile</code> 参数：</p>
     <div class="code-block">
       <div class="code-header"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-      <pre><code># 配置特定工具
+      <pre><code># 默认全局安装：配置特定工具
 openspec init --tools claude,cursor
 
-# 配置所有支持的工具
-openspec init --tools all
+# 团队项目安装：共享项目 skills
+openspec init --scope project --tools claude,cursor
+
+# 项目安装所有支持的工具
+openspec init --scope project --tools all
 
 # 跳过工具配置
 openspec init --tools none
@@ -370,8 +440,8 @@ openspec init --profile core</code></pre>
       <table class="doc-table">
         <thead><tr><th>Profile</th><th>包含的工作流</th></tr></thead>
         <tbody>
-          <tr><td><strong>Core（默认）</strong></td><td>propose、explore、apply、update、sync、archive，共六个</td></tr>
-          <tr><td><strong>Custom（自定义）</strong></td><td>propose、explore、new、continue、apply、update、ff、sync、archive、bulk-archive、verify、onboard 中选择；选 archive/bulk-archive 会补入 sync 依赖。</td></tr>
+          <tr><td><strong>Core（默认）</strong></td><td><code>openspec-propose</code>、<code>openspec-explore</code>、<code>openspec-apply-change</code>、<code>openspec-update-change</code>、<code>openspec-sync-specs</code>、<code>openspec-archive-change</code>，共六个工作流，另含 router <code>openspec</code>（Claude Code 用 <code>/openspec</code>）。</td></tr>
+          <tr><td><strong>Custom（自定义）</strong></td><td>从六个 core 工作流及 <code>openspec-new-change</code>、<code>openspec-continue-change</code>、<code>openspec-ff-change</code>、<code>openspec-verify-change</code>、<code>openspec-bulk-archive-change</code>、<code>openspec-onboard</code> 中选择。选 <code>openspec-archive-change</code>/<code>openspec-bulk-archive-change</code> 会补入 <code>openspec-sync-specs</code> 依赖；也含 router <code>openspec</code>。空选择不安装工作流或 router。</td></tr>
         </tbody>
       </table>
     </div>
@@ -513,13 +583,14 @@ type(scope): subject</code></pre>
     <h3>遥测数据</h3>
     <p>匿名遥测默认采用 opt-out：未配置时启用，首次披露提示展示前不发送数据。事件只含命令名、版本等固定字段与随机匿名 ID，不含参数、路径或内容。</p>
     <ul class="styled-list">
-      <li><strong>全局关闭：</strong><code>openspec config set telemetry.enabled false</code> 禁用遥测与联网版本检查，设置写入全局配置，不是项目 config.yaml。</li>
+      <li><strong>全局关闭：</strong><code>openspec config set telemetry.enabled false</code> 禁用遥测与后台版本检查，设置写入全局配置，不是项目 config.yaml。</li>
+      <li><strong>显式版本检查：</strong><code>openspec version --check</code> 独立于遥测关闭设置，仍可联网。若也要禁用此检查，设置 <code>OPENSPEC_NO_UPDATE_CHECK=1</code>。</li>
       <li><strong>优先级：</strong>环境变量 opt-out 与 CI 优先于全局配置，不能用 enabled=true 覆盖。全局配置无法读取时也不发送。</li>
       <li><strong>首次披露：</strong><code>--json</code> 延后提示，不设置 noticeSeen；未展示提示前不创建匿名 ID，也不发送遥测。后续非 JSON 调用才展示。</li>
       <li><strong>Tab 补全：</strong><code>openspec __complete</code> 不记录遥测，不消耗首次披露提示。</li>
     </ul>
     <div class="code-block">
-      <div class="code-header"><span>终端 — 禁用遥测与版本检查</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+      <div class="code-header"><span>终端：禁用遥测与后台版本检查</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
       <pre><code>openspec config set telemetry.enabled false
 
 # 或使用环境变量

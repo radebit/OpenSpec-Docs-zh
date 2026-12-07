@@ -29,7 +29,7 @@ OpenSpec-Docs-zh/
 ├── sections/               # 按章节拆分的内容文件（动态加载）
 │   ├── getting-started.html # 安装指南 + 快速开始
 │   ├── concepts.html       # 核心概念（规范/变更/产物/Delta/Schema）
-│   ├── commands.html       # OPSX Slash 命令参考
+│   ├── commands.html       # 工作流技能参考与工具调用方式
 │   ├── cli.html            # CLI 终端命令参考
 │   ├── advanced.html       # 工作流/定制化/支持工具/多语言/贡献
 │   ├── practice-guide.html # 实战指南（深入理解/最佳实践/从零开始/FAQ）
@@ -54,15 +54,15 @@ OpenSpec-Docs-zh/
 | 章节 | 对应官方原文 |
 |------|-------------|
 | 项目概览 & 设计哲学 | `README.md` |
-| 安装指南 | `docs/installation.md` |
-| 快速开始 | `docs/getting-started.md` |
-| 核心概念（规范/变更/产物/Delta/Schema/Store/Workset） | `docs/concepts.md`、`docs/stores-beta/user-guide.md` |
-| OPSX 工作流与工具调用方式 | `docs/commands.md`、`src/core/profiles.ts` |
-| CLI 终端命令参考 | `docs/cli.md` |
-| 工作流模式 | `docs/workflows.md` |
-| 自定义配置 | `docs/customization.md` |
-| 支持的 AI 工具（50 个目标，含通用 skills 目录） | `docs/supported-tools.md`、`src/core/config.ts` |
-| 多语言支持 | `docs/multi-language.md` |
+| 安装指南 | `docs-lab/start/installation.md` |
+| 快速开始 | `docs-lab/start/setup.md`、`docs-lab/start/quickstart.md` |
+| 核心概念（规范/变更/产物/Delta/Schema/Store/Workset） | `docs-lab/guides/concepts.md`、`docs-lab/multi-repo/`、`docs-lab/reference/schemas/` |
+| 工作流技能与工具调用方式 | `docs-lab/reference/skills.md`、`src/core/profiles.ts` |
+| CLI 终端命令参考 | `docs-lab/reference/cli.md` |
+| 工作流模式 | `docs-lab/reference/skills.md`、`src/core/templates/workflows/` |
+| 自定义配置与生命周期动作 | `docs-lab/customize/`、`docs-lab/reference/configuration/config-yaml.md` |
+| 支持的 AI 工具（含通用 skills 目录） | `docs-lab/reference/supported-tools.md`、`src/core/config.ts` |
+| 多语言支持 | `docs-lab/customize/project-config.md`、`src/core/init.ts` |
 | 实战指南 | 社区补充内容 |
 | 关于文档 & 更新历史 | 社区维护 |
 
@@ -71,9 +71,9 @@ OpenSpec-Docs-zh/
 ## 与官方文档的关系
 
 - 本项目基于官方英文文档翻译整理，**为独立社区项目，非官方出品**
-- 当前同步至官方版本：**v1.15.0**（2026-10-29 更新）
-- 内容涵盖独立二进制安装、规划修订工作流、Store / Workset（Beta）、更新预览和工具集成；同步与归档包含场景完整性、路径及失败恢复说明
-- core profile：`propose`、`explore`、`apply`、`update`、`sync`、`archive`
+- 当前同步至官方版本：**v2.3.0**（2026-12-07 更新）
+- 内容涵盖独立安装、全局与项目技能、路由入口、生命周期动作、Store / Workset（Beta）、更新预览和工具集成
+- core profile：`propose`、`explore`、`apply`、`update`、`sync`、`archive`，非空工作流集合另含 `openspec` 路由技能
 - 部分技术术语进行了本地化处理，例如：
   - `Source of Truth` → 权威基准
   - `Brownfield Development` → 存量项目开发

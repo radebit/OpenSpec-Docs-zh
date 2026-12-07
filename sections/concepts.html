@@ -139,6 +139,7 @@ openspec workset open platform</code></pre>
       <pre><code># Auth 规范
 
 ## Purpose
+
 定义应用程序的身份验证契约与会话边界，让客户端可以依赖一致的登录成功响应、凭据错误处理和令牌颁发行为，不限定服务内部实现方式。
 
 ## Requirements
@@ -171,6 +172,7 @@ openspec workset open platform</code></pre>
       </table>
     </div>
     <p><strong>结构锚点保持英文</strong>：不要把 Purpose、Requirements、Requirement: 或 Scenario: 翻译成中文。普通 <code>openspec validate</code> 对正文缺少 SHALL/MUST 仅警告，不因此判失败；<code>--strict</code> 会因该警告失败。标题中有关键词不能替代正文。</p>
+    <p><strong>场景步骤：</strong>Scenario 需要 WHEN 或 GIVEN 步骤，并有 THEN 步骤。缺少任意一类会警告，<code>--strict</code> 因此失败。普通验证通过不等于行为已经测试。</p>
     <div class="tip-box">
       <strong>规范的本质</strong>：规范是<strong>行为契约</strong>，而非实现计划。好的规范内容包括可观察行为、输入/输出/错误条件、外部约束。避免在规范中写内部类名、库或框架选择、逐步实现细节。
     </div>
@@ -419,11 +421,13 @@ CSS 自定义属性支持运行时切换而无需切换 class。
         </tbody>
       </table>
     </div>
-    <p><strong>操作头保持精确</strong>：不要给上述四个英文标题添加括号或中文后缀。ADDED 与 MODIFIED 必须有需求正文及至少一个非空 Scenario。</p>
+    <p><strong>操作头保持精确</strong>：不要给上述四个英文标题添加括号或中文后缀。ADDED 与 MODIFIED 必须有需求正文及至少一个非空 Scenario。需求放在 <code>## DEPRECATED Requirements</code> 等未知操作节下会验证失败，归档也拒绝。</p>
+    <p><strong>标题与 frontmatter：</strong>支持 CommonMark 闭合标题，如 <code>## ADDED Requirements ##</code>。Delta 顶部允许 YAML frontmatter；它保留在归档变更中，不会复制进主规范。</p>
     <p><strong>MODIFIED 复制完整块</strong>：先读取 live spec，从 Requirement 标题复制到全部场景结束，再修改行为。示例假定会话过期已有“空闲超时”和“持续活动”场景；实际变更必须保留当前需求的所有场景，不能只写新描述。若同时 RENAMED 与 MODIFIED，后者使用新名称。</p>
+    <p><strong>长度检查：</strong>MODIFIED 需求相对主规范增长且超过 500 字符时会警告，<code>--strict</code> 因此失败。核对精确需求名称与基线，不把整段实现计划塞进需求正文。</p>
     <p><strong>Purpose 与主规范</strong>：新 capability 的 Delta 可先写 <code>## Purpose</code>，创建主规范时沿用它。已有 capability 的 Purpose 要直接编辑所选根下的 <code>openspec/specs/&lt;capability-path&gt;/spec.md</code>，不是放进 Delta。主规范将需求和场景放在 <code>## Requirements</code> 下，不应含四种 Delta 操作节。</p>
     <div class="tip-box">
-      <strong>提前 sync 不等于免检</strong>：已应用且内容一致的 ADDED/MODIFIED、已删除的 REMOVED、旧名消失且新名存在的 RENAMED 会按已同步处理，可为 no-op。ADDED 内容碰撞、缺失的 MODIFIED 目标、重命名碰撞或场景丢失仍会阻塞合并，不能靠“已 sync”跳过冲突。
+      <strong>CLI 合并检查</strong>：提前 sync 不等于免检。已应用且内容一致的 ADDED/MODIFIED、已删除的 REMOVED、旧名消失且新名存在的 RENAMED 会按已同步处理，可为 no-op。ADDED 内容碰撞、缺失的 MODIFIED 目标、重命名碰撞或场景丢失仍会阻塞合并，不能靠“已 sync”跳过冲突。
     </div>
   </div>
 
@@ -478,7 +482,7 @@ apply:
         <div class="flow-num">1</div>
         <div class="flow-text">
           <strong>启动变更</strong><br>
-          <code>/opsx:propose</code> 或 <code>/opsx:new</code>
+          <code>openspec-propose</code> 或 <code>openspec-new-change</code>
         </div>
       </div>
       <div class="flow-arrow-v">↓</div>
@@ -494,7 +498,7 @@ apply:
         <div class="flow-num">3</div>
         <div class="flow-text">
           <strong>实现任务</strong><br>
-          <code>/opsx:apply</code>
+          <code>openspec-apply-change</code>
         </div>
       </div>
       <div class="flow-arrow-v">↓</div>
@@ -502,7 +506,7 @@ apply:
         <div class="flow-num">4</div>
         <div class="flow-text">
           <strong>核对实现与测试证据</strong><br>
-          可用 <code>/opsx:verify</code> 辅助检查；不替代实际测试
+          可用 <code>openspec-verify-change</code> 辅助检查；不替代实际测试
         </div>
       </div>
       <div class="flow-arrow-v">↓</div>

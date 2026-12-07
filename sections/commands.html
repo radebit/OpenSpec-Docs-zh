@@ -1,48 +1,81 @@
-<!-- ======================== 工作流命令参考 ======================== -->
+<!-- ======================== 工作流技能参考 ======================== -->
 <section class="content-section" id="commands">
   <div class="section-header">
-    <span class="section-tag">命令参考</span>
+    <span class="section-tag">技能参考</span>
     <h2>工作流与调用方式</h2>
-    <p>以下 <code>/opsx:</code> 写法与对话示例均为 Claude Code 的示意，并非实测输出或所有工具的统一语法。其他工具见<a href="#tool-invocation">调用方式</a>。</p>
+    <p>工作流以技能（skill）安装，通用说明使用技能名。语法与对话示例使用 Claude Code 的技能调用方式，并非实测输出；Codex 使用 <code>$openspec...</code>，其他工具见<a href="#tool-invocation">调用方式</a>。</p>
   </div>
 
   <div class="cmd-quick-ref">
     <div class="qr-group">
       <div class="qr-title">默认快速路径（core profile）</div>
       <div class="qr-grid">
-        <div class="qr-item"><code>/opsx:propose</code><span>创建变更并一键生成规划产物</span></div>
-        <div class="qr-item"><code>/opsx:explore</code><span>在提交变更前思考和探索想法</span></div>
-        <div class="qr-item"><code>/opsx:apply</code><span>实现变更中的任务</span></div>
-        <div class="qr-item"><code>/opsx:update</code><span>原地修订现有规划产物</span></div>
-        <div class="qr-item"><code>/opsx:sync</code><span>将 Delta 规范合并到主规范</span></div>
-        <div class="qr-item"><code>/opsx:archive</code><span>归档已完成的变更</span></div>
+        <div class="qr-item"><code>openspec-propose</code><span>创建变更并一键生成规划产物</span></div>
+        <div class="qr-item"><code>openspec-explore</code><span>在提交变更前思考和探索想法</span></div>
+        <div class="qr-item"><code>openspec-apply-change</code><span>实现变更中的任务</span></div>
+        <div class="qr-item"><code>openspec-update-change</code><span>原地修订现有规划产物</span></div>
+        <div class="qr-item"><code>openspec-sync-specs</code><span>将 Delta 规范合并到主规范</span></div>
+        <div class="qr-item"><code>openspec-archive-change</code><span>归档已完成的变更</span></div>
       </div>
     </div>
     <div class="qr-group">
-      <div class="qr-title">扩展工作流命令（自定义选择）</div>
+      <div class="qr-title">可选工作流技能（自定义选择）</div>
       <div class="qr-grid">
-        <div class="qr-item"><code>/opsx:new</code><span>创建新变更脚手架</span></div>
-        <div class="qr-item"><code>/opsx:continue</code><span>按依赖顺序创建下一个产物</span></div>
-        <div class="qr-item"><code>/opsx:ff</code><span>快进：一次创建所有规划产物</span></div>
-        <div class="qr-item"><code>/opsx:verify</code><span>验证实现是否与产物匹配</span></div>
-        <div class="qr-item"><code>/opsx:bulk-archive</code><span>批量归档多个变更</span></div>
-        <div class="qr-item"><code>/opsx:onboard</code><span>引导式完整工作流教程</span></div>
+        <div class="qr-item"><code>openspec-new-change</code><span>创建新变更脚手架</span></div>
+        <div class="qr-item"><code>openspec-continue-change</code><span>按依赖顺序创建下一个产物</span></div>
+        <div class="qr-item"><code>openspec-ff-change</code><span>创建新变更并生成实现所需规划</span></div>
+        <div class="qr-item"><code>openspec-verify-change</code><span>验证实现是否与产物匹配</span></div>
+        <div class="qr-item"><code>openspec-bulk-archive-change</code><span>批量归档多个变更</span></div>
+        <div class="qr-item"><code>openspec-onboard</code><span>引导式完整工作流教程</span></div>
       </div>
     </div>
   </div>
 
-  <!-- 各命令详情 -->
+  <p>共有 12 个工作流技能。core 默认安装 6 个：<code>openspec-propose</code>、<code>openspec-explore</code>、<code>openspec-apply-change</code>、<code>openspec-update-change</code>、<code>openspec-sync-specs</code>、<code>openspec-archive-change</code>。其余 6 个为可选工作流，需在 <code>openspec config profile</code> 中选择后运行 <code>openspec update</code>。路由技能 <code>openspec</code> 不计入这 12 个工作流。</p>
+  <ul class="styled-list">
+    <li><strong>写入前检查：</strong>技能先确认 CLI 返回的 resolved root。无 root 时，显式请求 OpenSpec 或按名称调用技能必须停下，询问是运行 <code>openspec init</code>、通过 <code>--store &lt;id&gt;</code> 使用已有 store，还是本次不使用 OpenSpec；等待确认，不自行初始化。</li>
+    <li><strong>自动选择：</strong>用户未提及 OpenSpec、仅由 agent 自动选中技能且无 root 时，退出 OpenSpec 流程并正常回答原请求，不提示初始化，也不创建目录。</li>
+    <li><strong>store 错误：</strong>配置声明的 store 未注册或 <code>store:</code> 格式错误不等于未初始化。必须停下展示错误的 <code>message</code> 和 <code>fix</code>，不能回退到当前目录写入。</li>
+  </ul>
+  <div class="tip-box"><strong>生命周期动作：</strong><code>change.create.before</code> 在创建脚手架前，<code>change.create.completed</code> 在脚手架创建成功后、首个规划产物写入前；<code>change.apply.before</code> 在开始或恢复实现的编辑前，<code>change.apply.completed</code> 在实现完成后；<code>change.archive.before</code> 在同步或移动前，<code>change.archive.completed</code> 在移动成功后。动作只是交给 agent 的 instructions，CLI 不执行动作命令；agent 按 <code>auto</code> 或 <code>suggest</code> 处理，仍遵守授权和工具权限。见 <a href="#lifecycle-actions">生命周期动作</a>。</div>
+
+  <!-- 各技能详情 -->
   <div class="cmd-list">
+
+    <div class="cmd-card" id="cmd-router">
+      <div class="cmd-header">
+        <div class="cmd-name"><code>openspec</code></div>
+        <div class="cmd-badge badge-core">非空工作流集合安装</div>
+      </div>
+      <p class="cmd-desc">OpenSpec 的路由入口：回答问题、说明状态，或把请求交给负责的工作流技能。自身不创建产物，不在工作流选择列表中。</p>
+      <div class="cmd-syntax">
+        <span class="syntax-label">Claude Code / Codex</span>
+        <code>/openspec [问题或按顺序描述的步骤] / $openspec [同样的请求]</code>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+        <pre><code>You: /openspec add-dark-mode 现在到哪一步了？
+AI:  规划已完成。下一步可用 openspec-apply-change；需要我开始吗？
+     这里只回答状态，不开始实现。
+
+You: /openspec 实现 add-dark-mode，然后验证，再归档。
+AI:  按 openspec-apply-change → openspec-verify-change → openspec-archive-change 执行。
+     若 verify 技能缺失，在该步骤停止，给出安装方式，不跳过验证。
+
+Codex: $openspec add-dark-mode 现在到哪一步了？</code></pre>
+      </div>
+      <div class="tip-box">多步骤逐个完成后再开始下一步，技能要求输入时暂停。遇到缺失技能立即停在该步骤，说明用 <code>openspec config profile</code> 选中工作流，再运行 <code>openspec update</code> 安装。若已知后续技能缺失，先说明；不能用 CLI 代替缺失技能或擅自换工作流。</div>
+    </div>
 
     <div class="cmd-card" id="cmd-propose">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:propose</code></div>
+        <div class="cmd-name"><code>openspec-propose</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
-      <p class="cmd-desc">创建新变更并一步生成所有规划产物。这是 core profile 中的默认启动命令。</p>
+      <p class="cmd-desc">创建新变更并一步生成实现所需的规划产物及依赖。这是 core profile 中的默认规划技能。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:propose [变更名或描述]</code>
+        <code>/openspec-propose [变更名或描述]</code>
       </div>
       <div class="table-wrapper">
         <table class="doc-table">
@@ -54,7 +87,7 @@
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:propose add-dark-mode
+        <pre><code>You: /openspec-propose add-dark-mode
 
 AI:  已创建 openspec/changes/add-dark-mode/
      ✓ proposal.md
@@ -62,24 +95,24 @@ AI:  已创建 openspec/changes/add-dark-mode/
      ✓ design.md
      ✓ tasks.md
      规划已生成，请先审查。此处停止，不开始实现。
-     审查后由你另行授权 /opsx:apply。</code></pre>
+     审查后由你另行授权 /openspec-apply-change。</code></pre>
       </div>
-      <div class="tip-box">propose 只获授权生成规划，即使最初要求“构建”也不会接着写代码。先只读检查相关代码、测试与文档，再按当前 Schema 的指令生成产物。若需逐步审查，启用扩展工作流并使用 <code>/opsx:new</code> + <code>/opsx:continue</code>。</div>
+      <div class="tip-box"><code>openspec-propose</code> 只获授权生成规划，即使最初要求“构建”也不会接着写代码。先只读检查相关代码、测试与文档，再按 Schema 指令生成实现所需产物及传递依赖；明确 skipped 或 conditional 的产物按指令处理并说明。若需逐步审查，安装 <code>openspec-new-change</code> 与 <code>openspec-continue-change</code>。</div>
     </div>
 
     <div class="cmd-card" id="cmd-explore">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:explore</code></div>
+        <div class="cmd-name"><code>openspec-explore</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
       <p class="cmd-desc">在提交变更之前，思考想法、调查问题、澄清需求。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:explore [话题]</code>
+        <code>/openspec-explore [话题]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:explore
+        <pre><code>You: /openspec-explore
 
 AI:  你想探索什么？
 
@@ -102,45 +135,45 @@ You: 让我们用 JWT。能开始一个变更吗？
 AI:  你已授权开始变更，我会在本次探索中创建脚手架并展示状态。
      若还需记录规划，请明确指定产物；不会开始实现。</code></pre>
       </div>
-      <div class="tip-box">默认只研究。用户明确授权后，可在当前会话中 capture 变更或指定规划产物，不必另发工作流命令。自定义 Schema 只记录到其定义的产物，捕获规划不等于授权实现。</div>
+      <div class="tip-box"><code>openspec-explore</code> 默认只研究。用户明确授权后，可在当前会话中 capture 变更或指定规划产物，不必另发工作流调用。自定义 Schema 只记录到其定义的产物，捕获规划不等于授权实现。</div>
     </div>
 
     <div class="cmd-card" id="cmd-new">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:new</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-new-change</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
-      <p class="cmd-desc">创建新变更脚手架。创建变更文件夹，等待你用 <code>/opsx:continue</code> 或 <code>/opsx:ff</code> 生成产物。</p>
+      <p class="cmd-desc">创建新变更的空脚手架，展示 Schema、产物顺序与首个模板，不生成规划产物。下一步交给已安装的 <code>openspec-continue-change</code>。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:new [变更名] [--schema &lt;schema-name&gt;]</code>
+        <code>/openspec-new-change [变更名或描述] [非默认 Schema 名]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:new add-dark-mode
+        <pre><code>You: /openspec-new-change add-dark-mode
 
 AI:  已创建 openspec/changes/add-dark-mode/
      Schema: spec-driven
 
      准备创建: proposal
-     使用 /opsx:continue 创建，或 /opsx:ff 创建所有产物。</code></pre>
+     使用 /openspec-continue-change 创建首个产物；此处不写规划。</code></pre>
       </div>
       <div class="tip-box">使用描述性名称：<code>add-feature</code>、<code>fix-bug</code>、<code>refactor-module</code>。避免使用 <code>update</code>、<code>changes</code>、<code>wip</code> 等泛称。</div>
     </div>
 
     <div class="cmd-card" id="cmd-continue">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:continue</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-continue-change</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
       <p class="cmd-desc">在依赖链中创建下一个产物。每次创建一个产物以实现增量进度。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:continue [变更名]</code>
+        <code>/openspec-continue-change [变更名]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:continue
+        <pre><code>You: /openspec-continue-change
 
 AI:  变更: add-dark-mode
 
@@ -154,24 +187,24 @@ AI:  变更: add-dark-mode
      ✓ 已创建 openspec/changes/add-dark-mode/specs/ui/spec.md
 
      现在可用: design；tasks 仍需等待 design。
-     运行 /opsx:continue 创建下一个产物。</code></pre>
+     运行 /openspec-continue-change 创建下一个产物。</code></pre>
       </div>
-      <div class="tip-box">每次只推进一个产物，按 Schema 的依赖及声明顺序选择。默认 specs glob 任一文件存在即可显示 done，仍需检查提案中的 capability 是否全部覆盖，补齐后再推进。现有规划的一致性修订用 <code>/opsx:update</code>。</div>
+      <div class="tip-box">每次只推进一个产物，按 Schema 的依赖及声明顺序选择。默认 specs glob 任一文件存在即可显示 done，仍需检查提案中的 capability 是否全部覆盖，补齐缺失文件也算本次的一个产物。规划全部完成时停止，提示先审查，再用 <code>openspec-apply-change</code> 实现；不是继续归档。现有规划的一致性修订用 <code>openspec-update-change</code>。</div>
     </div>
 
     <div class="cmd-card" id="cmd-ff">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:ff</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-ff-change</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
-      <p class="cmd-desc">快进产物创建。一次生成 apply 所需规划及其依赖，完成后停止等待审查与实现授权。</p>
+      <p class="cmd-desc">创建新变更并快进生成实现所需规划及其依赖，完成后停止等待审查与实现授权。同名变更已存在时，建议改用 <code>openspec-continue-change</code> 继续，不覆盖现有规划。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:ff [变更名]</code>
+        <code>/openspec-ff-change [变更名或描述]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:ff add-dark-mode
+        <pre><code>You: /openspec-ff-change add-dark-mode
 
 AI:  快进 add-dark-mode...
 
@@ -181,24 +214,24 @@ AI:  快进 add-dark-mode...
      ✓ 创建 tasks.md
 
      apply 所需规划已生成，请先审查。
-     只有另行授权 /opsx:apply 后才开始实现。</code></pre>
+     只有另行授权 /openspec-apply-change 后才开始实现。</code></pre>
       </div>
-      <div class="tip-box">ff 创建 apply 所需产物及其传递依赖，并非无条件创建 Schema 的所有可选产物。生成前只读检查项目，遵循各产物的 <code>instruction</code>、模板与依赖；若指令委托其他 skill，只能在已核对的输出路径内执行。快进不省略审查，也不自动授权实现。</div>
+      <div class="tip-box"><code>openspec-ff-change</code> 创建新变更，生成 <code>openspec-apply-change</code> 所需产物及其传递依赖，并非无条件创建 Schema 的所有可选产物。生成前只读检查项目，遵循各产物的 <code>instruction</code>、模板与依赖；若指令委托其他 skill，只能在已核对的输出路径内执行。快进不省略审查，也不自动授权实现。</div>
     </div>
 
     <div class="cmd-card" id="cmd-apply">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:apply</code></div>
+        <div class="cmd-name"><code>openspec-apply-change</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
       <p class="cmd-desc">实现变更中的任务。逐步处理任务列表，编写代码并勾选完成项。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:apply [变更名]</code>
+        <code>/openspec-apply-change [变更名]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:apply
+        <pre><code>You: /openspec-apply-change
 
 AI:  实现 add-dark-mode...
 
@@ -222,28 +255,28 @@ AI:  实现 add-dark-mode...
         <li><strong>逐任务验证：</strong>默认 tasks 指令要求每项写明测试、命令、可观察行为或交付物。只在指定行为完整实现后打勾，不以部分实现、延后或缩减范围冒充完成。</li>
         <li><strong>状态与恢复：</strong>读取当前 Schema 的 <code>contextFiles</code> 与 apply 指令。按返回的 <code>sourcePath</code>、<code>line</code> 核对并修改复选框，再刷新进度；blocked、错误或新增范围时暂停。</li>
       </ul>
-      <div class="tip-box">完成复选框只代表跟踪任务完成，不等于验证通过或可直接归档。apply 完成后只建议审查或验证，<code>/opsx:verify</code> 需先启用并由用户调用。</div>
+      <div class="tip-box"><code>openspec-apply-change</code> 不保证自动运行测试；应把验证方式写进任务，并核对实际执行结果。完成复选框只代表跟踪任务完成，不等于验证通过或可直接归档。完成后建议审查或验证，再交给 <code>openspec-archive-change</code>，不自动归档；<code>openspec-verify-change</code> 需先安装并由用户调用。</div>
     </div>
 
     <div class="cmd-card" id="cmd-update">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:update</code></div>
+        <div class="cmd-name"><code>openspec-update-change</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
       <p class="cmd-desc">原地逐项修订现有规划产物，检查提案、规范、设计与任务之间的矛盾，不重建变更，不编写实现代码。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:update [变更名]</code>
+        <code>/openspec-update-change [变更名]</code>
       </div>
       <ul class="styled-list">
         <li><strong>逐项确认：</strong>读取当前 status 的 Schema、产物 ID 与 <code>existingOutputPaths</code>，先在对话中展示每项修订及原因，用户确认后才写入。拒绝的项保持原样，前后依赖都可回查。</li>
         <li><strong>保留进度：</strong>不 reset 已打勾任务，不把规划修订当成重建。修订涉及代码时，只提示重新授权 apply；不自动实现、验证或归档。</li>
-        <li><strong>缺失产物：</strong>完全没有文件的 ready/blocked 产物交给已启用的 continue，或按 <code>openspec instructions &lt;artifact-id&gt; --change &lt;name&gt; --json</code> 另行创建。skipped 产物保持不动。</li>
+        <li><strong>缺失产物：</strong>完全没有文件的 ready/blocked 产物只提示下一就绪产物及 <code>openspec instructions &lt;artifact-id&gt; --change &lt;name&gt; --json</code> 创建指引，不在修订中推进。逐步生成交给已安装的 <code>openspec-continue-change</code>，缺失技能先安装；skipped 产物保持不动。</li>
         <li><strong>部分 glob 例外：</strong>已有文件的 glob 产物可补缺失 capability 文件。先取当前指令、模板、规则与依赖，逐项确认；创建前刷新并核对具体路径在 changeRoot 内、匹配 glob 且不存在，不向 glob 字符串写入，也不覆盖已有文件。</li>
       </ul>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:update add-dark-mode
+        <pre><code>You: /openspec-update-change add-dark-mode
      请把主题偏好改为跟随系统，并协调现有规划。
 
 AI:  建议先修改 design 的默认策略，再修订 specs 的对应场景。
@@ -254,18 +287,18 @@ You: 先确认 design 的修改。
 AI:  仅写入已确认的 design 修订，其他项等待确认。
      若需调整实现，请审查后另行授权 apply。</code></pre>
       </div>
-      <div class="tip-box"><strong>不是终端命令：</strong><code>openspec update</code> 刷新工具集成文件；<code>/opsx:update</code>（skill：<code>openspec-update-change</code>）修订变更规划。若变更意图已根本改变，应另建变更。</div>
+      <div class="tip-box"><strong>规划修订与刷新安装不同：</strong><code>openspec-update-change</code> 修订变更规划；终端 <code>openspec update</code> 刷新已安装技能文件。修订需要代码变化时，停下提示用 <code>openspec-apply-change</code> 重新实现；规划与实现均完成时，交给 <code>openspec-archive-change</code>，不是 CLI 归档。若变更意图已根本改变，应另建变更。</div>
     </div>
 
     <div class="cmd-card" id="cmd-verify">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:verify</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-verify-change</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
-      <p class="cmd-desc">验证实现是否与变更产物匹配。从完整性、正确性和一致性三个维度检查。</p>
+      <p class="cmd-desc">只读检查实现是否与变更产物匹配，按完整性、正确性和一致性输出报告（report-only）。不修改代码或产物，不执行归档，也不运行 apply 生命周期动作。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:verify [变更名]</code>
+        <code>/openspec-verify-change [变更名]</code>
       </div>
       <div class="table-wrapper">
         <table class="doc-table">
@@ -290,7 +323,7 @@ AI:  仅写入已确认的 design 修订，其他项等待确认。
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:verify
+        <pre><code>You: /openspec-verify-change
 
 AI:  验证 add-dark-mode...
      任务完成：8/8（只说明跟踪任务完成）
@@ -307,19 +340,19 @@ AI:  验证 add-dark-mode...
 
     <div class="cmd-card" id="cmd-sync">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:sync</code></div>
+        <div class="cmd-name"><code>openspec-sync-specs</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
-      <p class="cmd-desc">将变更中的 Delta 合并到主规范，保留活跃变更。sync 属于 core 工作流，可在归档前提前同步规范。</p>
+      <p class="cmd-desc"><code>openspec-sync-specs</code> 将变更中的 Delta 合并到主规范，保留活跃变更。属于 core 工作流，可在归档前提前同步规范，也可按用户指定的 Delta 路径子集同步。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:sync [变更名]</code>
+        <code>/openspec-sync-specs [变更名]</code>
       </div>
       <div class="table-wrapper">
         <table class="doc-table">
           <thead><tr><th>操作</th><th>合并与已同步判定</th></tr></thead>
           <tbody>
-            <tr><td><code>ADDED</code></td><td>加入新需求；主规范已含目标内容时 no-op。</td></tr>
+            <tr><td><code>ADDED</code></td><td>加入新需求；同名需求已存在时按隐式 MODIFIED 合并，内容已一致时 no-op。</td></tr>
             <tr><td><code>MODIFIED</code></td><td>Delta 必须带完整需求正文与所有保留场景。合并描述、场景变化并保留未提及内容；目标内容已一致时 no-op，不能用片段替换整块而丢失场景。</td></tr>
             <tr><td><code>REMOVED</code></td><td>删除整个需求；已消失时 no-op。最后一个需求的删除须满足 <code>retire_capabilities: true</code> 等退休条件，否则阻塞，不留下空规范。</td></tr>
             <tr><td><code>RENAMED</code></td><td>FROM 改为 TO；TO 存在且 FROM 不存在时已同步。</td></tr>
@@ -327,26 +360,26 @@ AI:  验证 add-dark-mode...
         </table>
       </div>
       <ul class="styled-list">
-        <li><strong>输入与路径：</strong>只从 status 的 <code>artifactPaths.specs.existingOutputPaths</code> 读取 Delta，主规范写到 <code>planningHome.root/openspec/specs/</code>。没有 specs 产物或没有输出时，不从其他产物猜测。</li>
+        <li><strong>输入与路径：</strong>只从 status 的 <code>artifactPaths.specs.existingOutputPaths</code> 读取 Delta，主规范写到 <code>planningHome.root/openspec/specs/</code>。子集须使用列表中的完整绝对路径，不扩大范围；路径不在列表中时停止。没有 specs 产物或没有输出时，不从其他产物猜测。</li>
         <li><strong>规则与验证：</strong>写入前读取当前 <code>openspec instructions specs --change &lt;name&gt; --json</code>；查询失败或 JSON 无效须停。合并后运行 <code>openspec validate --specs</code>，有阻塞、验证失败或内容未对齐时，不报告成功，也不得继续归档移动。</li>
         <li><strong>保留 Delta：</strong>四种操作已全部同步时可 no-op，仍保留变更里的 Delta。新主规范只能从 ADDED 创建，缺失基准时不能凭空应用 MODIFIED/RENAMED。</li>
       </ul>
-      <div class="tip-box">sync 是规范内容合并，不是 Git 同步，不执行 commit、push 或 pull。直接归档时，可经用户确认在同一会话 inline sync，不必另发 <code>/opsx:sync</code>。</div>
+      <div class="tip-box"><code>openspec-sync-specs</code> 合并规范内容，不是 Git 同步，不执行 commit、push 或 pull。主规范须使用 <code>## Requirements</code>、<code>### Requirement:</code> 和 <code>#### Scenario:</code>，不能保留 Delta 操作标题；现有标题、Purpose 和未涉及内容保持原样，新规范有 Purpose 时原样复制，没有时用 TBD 并警告。验证失败停下，不宣称成功。完成后变更仍活跃，归档交给 <code>openspec-archive-change</code>；归档技能可经用户确认在同一会话 inline sync。</div>
     </div>
 
     <div class="cmd-card" id="cmd-archive">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:archive</code></div>
+        <div class="cmd-name"><code>openspec-archive-change</code></div>
         <div class="cmd-badge badge-core">core profile</div>
       </div>
       <p class="cmd-desc">归档已完成的变更。完成变更并将其移至归档文件夹。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:archive [变更名]</code>
+        <code>/openspec-archive-change [变更名]</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:archive
+        <pre><code>You: /openspec-archive-change
 
 AI:  归档 add-dark-mode...
 
@@ -356,7 +389,8 @@ AI:  归档 add-dark-mode...
      ✓ design.md 存在
      ✓ tasks.md 存在 (8/8 任务完成)
 
-     任务已打勾，但仍需检查产物、规范状态与归档目标。
+     任务已打勾不代表可归档。
+     已先检查归档目标：不存在同名目录；若冲突立即停止，不同步。
      Delta 规范: 尚未同步
      → 在当前会话同步后归档？(推荐)
 
@@ -364,33 +398,35 @@ You: 是
 
 AI:  在同一会话 inline sync，等待完成，不另发命令或后台运行。
      ✓ 已将规范同步到 openspec/specs/ui/spec.md
-     对照四种 Delta 操作并确认验证无阻塞后：
+     已运行 openspec validate --specs，按当前主规范结构和四类操作核对无阻塞。
+     移动前再次确认目标不存在：
      ✓ 已移至 openspec/changes/archive/2026-03-10-add-dark-mode/
 
      变更归档成功。</code></pre>
       </div>
-      <div class="tip-box">任务全勾不等于可归档。未完成产物/任务先警告并询问；同步选择也由用户决定，可明确选择不同步。不得静默解决冲突。选定同步后，失败、验证阻塞或内容不匹配必须停归档，目标重名也不移动，不以“任务已完成”绕过。</div>
+      <div class="tip-box">任务全勾不等于可归档。未完成产物/任务先警告并询问，同步也由用户决定，可明确选择不同步。先检查目标重名再同步，暂停后及移动前再次检查，不覆盖目标。选定同步后，失败立即停归档，验证失败或当前文件与 Delta 内容不匹配也不移动。若 sync 技能未安装，归档技能自身按相同安全规则 inline 合并并验证，不改用 CLI 归档。目标使用本地日期；名称已有日期前缀时不再叠加。</div>
     </div>
 
     <div class="cmd-card" id="cmd-bulk-archive">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:bulk-archive</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-bulk-archive-change</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
-      <p class="cmd-desc">批量检查并归档多个变更。先调查同一 capability 路径上的冲突，展示实现证据、同步取舍与顺序，用户确认后才执行。</p>
+      <p class="cmd-desc">不接收变更名参数，先列出活动变更让用户多选。检查每个归档目标，再调查同一 capability 完整路径上的冲突；展示实现证据、同步取舍与顺序，用户确认后才执行。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:bulk-archive [变更名...]</code>
+        <code>/openspec-bulk-archive-change</code>
       </div>
       <div class="code-block">
         <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-        <pre><code>You: /opsx:bulk-archive
+        <pre><code>You: /openspec-bulk-archive-change
 
 AI:  找到 3 个候选变更（复选框完成不等于可归档）:
      - add-dark-mode (8/8 任务完成)
      - fix-login-bug (3/3 任务完成)
      - update-footer (2/2 任务完成)
 
+     已先检查本批全部归档目标，重名目标不参与同步或移动。
      检查规范冲突...
      ⚠ add-dark-mode 和 update-footer 都触及 specs/ui/
 
@@ -406,50 +442,56 @@ AI:  先取得本批次全部所需 specs 指令，再在当前会话逐项 inli
      ✓ 已归档 fix-login-bug
      ✓ 已归档 update-footer</code></pre>
       </div>
-      <div class="tip-box">不能无询问自动解决冲突，也不能仅凭勾选或创建时间覆盖规范。按用户确认的每个 Delta 取舍同步；任何所需指令查询失败，在全批写入/移动前停止。执行中某项同步失败或验证阻塞，该变更不移动，记录 Failed；重名目标也不覆盖。报告成功、跳过、失败及仍未同步的 Delta。</div>
+      <div class="tip-box">不能无询问自动解决冲突，也不能仅凭勾选或创建时间覆盖规范。目标重名或批内目标相同的变更先标为阻塞，不同步、不移动。按用户确认的每个 Delta 取舍同步；任何所需 specs 指令查询失败，在全批写入/移动前停止。执行中某项同步失败或验证失败，该变更立即停止且保留原位，记录 Failed，其他项可继续。仅核对获准纳入的 Delta，排除项保持未同步；报告成功、跳过、失败及仍未同步的 Delta。</div>
     </div>
 
     <div class="cmd-card" id="cmd-onboard">
       <div class="cmd-header">
-        <div class="cmd-name"><code>/opsx:onboard</code></div>
-        <div class="cmd-badge badge-expanded">扩展工作流</div>
+        <div class="cmd-name"><code>openspec-onboard</code></div>
+        <div class="cmd-badge badge-expanded">可选工作流</div>
       </div>
       <p class="cmd-desc">完整工作流的引导式入门教程，使用你的真实代码库进行交互式演示。</p>
       <div class="cmd-syntax">
         <span class="syntax-label">语法</span>
-        <code>/opsx:onboard</code>
+        <code>/openspec-onboard</code>
       </div>
       <div class="info-box">
         <div class="info-icon">📋</div>
         <div>
           <strong>包含 11 个阶段</strong><br>
-          欢迎与代码库分析 → 发现改进机会 → 创建变更 → 编写提案 → 创建规范 → 编写设计 → 创建任务 → 实现任务 → 验证实现 → 归档变更 → 总结与后续步骤
+          欢迎 → 选择任务 → 探索演示 → 创建变更 → 编写提案 → 创建规范 → 编写设计 → 创建任务 → 实现任务 → 归档变更 → 总结与后续步骤
         </div>
       </div>
-      <div class="tip-box">适合首次使用 OpenSpec 的用户。使用真实代码，不是玩具示例。完整完成约需 15-30 分钟。</div>
+      <div class="tip-box"><code>openspec-onboard</code> 使用真实代码，完整完成约需 15-20 分钟。关键步骤会暂停等待输入，确认后才实现。实现交给 <code>openspec-apply-change</code>，最后归档交给 <code>openspec-archive-change</code>；缺失技能时停下说明安装方式，不以 CLI 代替。</div>
     </div>
 
   </div>
 
-  <!-- 不同 AI 工具的命令语法 -->
+  <!-- 不同 AI 工具的技能调用 -->
   <div class="subsection" id="tool-invocation">
     <h3>不同 AI 工具的调用语法</h3>
-    <p>以下写法按当前 adapter 与 skill 引用转换核对。工具须已安装相应工作流；skills-only 不会生成命令文件。</p>
+    <p>各工具运行相同的技能工作流，但不保证都把技能注册为可输入的 slash 入口。下表列出常用工具的技能写法；输入无响应时，应检查工具自身的技能发现机制。完整清单见 <a href="#supported-tools">支持的工具</a>。</p>
+    <p>新项目默认安装机器级技能，共享目录为 <code>~/.agents/skills/</code>，必要时使用工具自己的全局技能目录。下表路径为 <code>--scope project</code> 安装：共享 <code>.agents/skills/</code>，需要独立目录的工具获得逐技能链接或副本。</p>
     <div class="table-wrapper">
       <table class="doc-table">
-        <thead><tr><th>工具</th><th>调用示例</th><th>生成位置</th></tr></thead>
+        <thead><tr><th>工具（--tools ID）</th><th>技能调用示例</th><th>项目技能位置</th></tr></thead>
         <tbody>
-          <tr><td>Claude Code</td><td><code>/opsx:propose</code>、<code>/opsx:apply</code></td><td><code>.claude/commands/opsx/</code></td></tr>
-          <tr><td>Cursor</td><td><code>/opsx-propose</code>、<code>/opsx-apply</code></td><td><code>.cursor/commands/opsx-*.md</code></td></tr>
-          <tr><td>Devin Desktop（原 Windsurf）</td><td><code>/opsx-propose</code>、<code>/opsx-apply</code></td><td><code>.devin/workflows/opsx-*.md</code>；<code>windsurf</code> 是 <code>devin</code> 的工具 ID 别名。</td></tr>
-          <tr><td>GitHub Copilot（IDE）</td><td><code>/opsx-propose</code>、<code>/opsx-apply</code></td><td><code>.github/prompts/opsx-*.prompt.md</code></td></tr>
-          <tr><td>Amazon Q Developer</td><td><code>@opsx-propose</code>、<code>@opsx-apply</code></td><td><code>.amazonq/prompts/opsx-*.md</code>，prompt library 而非 slash 命令。</td></tr>
-          <tr><td>Codex（skills-only）</td><td><code>$openspec-propose</code>、<code>$openspec-apply-change</code></td><td><code>.agents/skills/openspec-*/SKILL.md</code>；旧 <code>~/.codex/prompts</code> 已废弃，不再生成。</td></tr>
-          <tr><td>Kimi Code</td><td><code>/skill:openspec-propose</code>、<code>/skill:openspec-apply-change</code></td><td><code>.kimi-code/skills/</code>，skills-only。</td></tr>
-          <tr><td>Trae</td><td>命令：<code>/opsx-propose</code>、<code>/opsx-apply</code><br>仅 skills：<code>/openspec-propose</code>、<code>/openspec-apply-change</code></td><td>当前 adapter 写入 <code>.trae/commands/opsx-*.md</code>；skills 位于 <code>.trae/skills/</code>。</td></tr>
+          <tr><td>Claude Code（<code>claude</code>）</td><td><code>/openspec-propose</code>、<code>/openspec-apply-change</code></td><td><code>.agents/skills/</code>，另有 <code>.claude/skills/</code> 链接或副本</td></tr>
+          <tr><td>Cursor（<code>cursor</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>Devin Desktop（<code>devin</code>，原 Windsurf）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code>，另有 <code>.devin/skills/</code>；<code>windsurf</code> 是工具 ID 别名</td></tr>
+          <tr><td>GitHub Copilot（<code>github-copilot</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>Codex（<code>codex</code>）</td><td><code>$openspec-propose</code>、<code>$openspec-apply-change</code></td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>Kimi Code（<code>kimi</code>）</td><td><code>/skill:openspec-propose</code>、<code>/skill:openspec-apply-change</code></td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>Trae（<code>trae</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code>，另有 <code>.trae/skills/</code></td></tr>
+          <tr><td>Qoder（<code>qoder</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code>，另有 <code>.qoder/skills/</code></td></tr>
+          <tr><td>Kiro（<code>kiro</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code>，另有 <code>.kiro/skills/</code></td></tr>
+          <tr><td>Gemini CLI（<code>gemini</code>）</td><td><code>/openspec-apply-change</code></td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>GSD（<code>gsd</code>）</td><td>请 agent 使用 <code>openspec-apply-change</code> 技能</td><td><code>.agents/skills/</code></td></tr>
+          <tr><td>Rovo Dev CLI（<code>rovodev</code>）</td><td>请 agent 使用 <code>openspec-apply-change</code> 技能</td><td><code>.agents/skills/</code>，另有 <code>.rovodev/skills/</code></td></tr>
+          <tr><td>Other / Universal（<code>agents</code>）</td><td><code>/openspec-apply-change</code>；实际入口取决于工具</td><td><code>.agents/skills/</code></td></tr>
         </tbody>
       </table>
     </div>
-    <div class="tip-box">调用语法不等于工作流授权：生成规划后先审查，再明确授权 apply；apply 完成不自动执行 verify。终端 <code>openspec update</code> 只刷新集成，不替代对话中的规划修订。</div>
+    <div class="tip-box">Codex CLI 与 IDE 可用 <code>/skills</code> 选择技能，桌面应用可在 Skills 侧栏选择；不要把 Claude Code 的 <code>/openspec-propose</code> 当成 Codex 调用方式。生成规划后先审查，再明确授权 <code>openspec-apply-change</code>；实现完成不自动执行 <code>openspec-verify-change</code>。终端 <code>openspec update</code> 刷新安装，不替代 <code>openspec-update-change</code> 的规划修订。</div>
   </div>
 </section>

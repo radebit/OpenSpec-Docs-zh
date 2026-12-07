@@ -204,44 +204,6 @@ window.addEventListener('scroll', () => {
 });
 
 // ==========================================
-// 侧边栏滚动高亮
-// ==========================================
-const sections = document.querySelectorAll('[id]');
-const sidebarLinks = document.querySelectorAll('.sidebar-link');
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        sidebarLinks.forEach(link => {
-          link.classList.remove('active');
-          if (link.getAttribute('href') === '#' + id) {
-            link.classList.add('active');
-            // 让侧边栏滚动到对应链接
-            const sidebar = link.closest('.sidebar');
-            if (sidebar) {
-              const linkTop = link.offsetTop;
-              const sidebarScrollTop = sidebar.scrollTop;
-              const sidebarHeight = sidebar.offsetHeight;
-              if (linkTop < sidebarScrollTop || linkTop > sidebarScrollTop + sidebarHeight - 80) {
-                sidebar.scrollTo({ top: linkTop - sidebarHeight / 2, behavior: 'smooth' });
-              }
-            }
-          }
-        });
-      }
-    });
-  },
-  {
-    rootMargin: '-80px 0px -60% 0px',
-    threshold: 0
-  }
-);
-
-sections.forEach(section => observer.observe(section));
-
-// ==========================================
 // 移动端菜单
 // ==========================================
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -268,26 +230,6 @@ if (mobileMenuBtn && sidebar) {
     }
   });
 }
-
-// ==========================================
-// 顶部导航链接高亮
-// ==========================================
-const topNavLinks = document.querySelectorAll('.nav-link[href^="#"]');
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop - 100;
-    if (window.scrollY >= sectionTop) {
-      current = '#' + section.id;
-    }
-  });
-  topNavLinks.forEach(link => {
-    link.style.color = '';
-    if (link.getAttribute('href') === current) {
-      link.style.color = '#6366f1';
-    }
-  });
-});
 
 // ==========================================
 // 平滑进入动画
@@ -341,6 +283,7 @@ document.querySelectorAll('.code-block code').forEach(block => {
   // /opsx: 命令
   html = html.replace(/(\/opsx:[a-z-]+)/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
   html = html.replace(/(\/opsx-[a-z-]+)/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
+  html = html.replace(/((?:\/skill:|\/|\$)openspec(?:-[a-z-]+)?)(?![\w-])/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
   // bash 关键词
   html = html.replace(/\b(npm|pnpm|yarn|bun|nix|export|cd)\b/g, '<span style="color:#c4b5fd">$1</span>');
   // YAML 键
@@ -447,8 +390,7 @@ console.log('%cAI-native spec-driven development system', 'color: #94a3b8');
       });
     });
 
-    // 重新初始化 IntersectionObserver（侧边栏高亮）
-    initSidebarObserver();
+    initNavigation();
 
     // 重新初始化代码高亮
     initCodeHighlight();
@@ -462,23 +404,55 @@ console.log('%cAI-native spec-driven development system', 'color: #94a3b8');
     console.log('%c✓ All sections loaded', 'color: #10b981');
   }
 
-  function initSidebarObserver() {
-    const sidebarLinks = document.querySelectorAll('.sidebar-link');
-    if (!sidebarLinks.length) return;
-    const observerOptions = { rootMargin: '-20% 0px -70% 0px', threshold: 0 };
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          sidebarLinks.forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
-          });
-        }
+  function initNavigation() {
+    const groups = ['.sidebar-link', '.nav-link[href^="#"]'].map(selector =>
+      [...document.querySelectorAll(selector)].map(link => ({
+        link,
+        target: document.getElementById(link.getAttribute('href').slice(1))
+      })).filter(entry => entry.target)
+    );
+    let pending = false;
+
+    function update() {
+      pending = false;
+      const threshold = document.querySelector('.top-nav').getBoundingClientRect().bottom + 20;
+      groups.forEach(entries => {
+        let current = entries[0];
+        let closestTop = -Infinity;
+        entries.forEach(entry => {
+          const top = entry.target.getBoundingClientRect().top;
+          if (top <= threshold + 1 && top > closestTop) {
+            current = entry;
+            closestTop = top;
+          }
+        });
+        entries.forEach(({ link }) => {
+          const active = link === current?.link;
+          const changed = active && !link.classList.contains('active');
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+          if (changed && window.innerWidth > 1024 && link.classList.contains('sidebar-link')) {
+            const sidebar = link.closest('.sidebar');
+            const bounds = sidebar.getBoundingClientRect();
+            const rect = link.getBoundingClientRect();
+            if (rect.top < bounds.top + 16) sidebar.scrollTop += rect.top - bounds.top - 16;
+            else if (rect.bottom > bounds.bottom - 16) sidebar.scrollTop += rect.bottom - bounds.bottom + 16;
+          }
+        });
       });
-    }, observerOptions);
-    document.querySelectorAll('[id]').forEach(el => {
-      if (el.tagName !== 'HTML' && el.tagName !== 'BODY') observer.observe(el);
-    });
+    }
+
+    function scheduleUpdate() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    update();
   }
 
   function initCodeHighlight() {
@@ -488,6 +462,7 @@ console.log('%cAI-native spec-driven development system', 'color: #94a3b8');
       html = html.replace(/\b(openspec\s+\w[\w-]*)/g, '<span style="color:#a5b4fc">$1</span>');
       html = html.replace(/(\/opsx:[a-z-]+)/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
       html = html.replace(/(\/opsx-[a-z-]+)/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
+      html = html.replace(/((?:\/skill:|\/|\$)openspec(?:-[a-z-]+)?)(?![\w-])/g, '<span style="color:#818cf8;font-weight:600">$1</span>');
       html = html.replace(/\b(npm|pnpm|yarn|bun|nix|export|cd)\b/g, '<span style="color:#c4b5fd">$1</span>');
       html = html.replace(/(✓)/g, '<span style="color:#10b981">$1</span>');
       html = html.replace(/(⚠)/g, '<span style="color:#f59e0b">$1</span>');

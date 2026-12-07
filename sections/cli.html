@@ -10,13 +10,13 @@
     <table class="doc-table">
       <thead><tr><th>分类</th><th>命令</th><th>用途</th></tr></thead>
       <tbody>
-        <tr><td><strong>设置</strong></td><td><code>init</code>、<code>update</code>、<code>version</code>、<code>install</code></td><td>初始化项目、刷新指令和升级 CLI</td></tr>
+        <tr><td><strong>设置</strong></td><td><code>init</code>、<code>update</code>、<code>version</code>、<code>install</code></td><td>初始化项目、安装和刷新技能、检查版本与安装 CLI</td></tr>
         <tr><td><a href="#cli-store"><strong>Store</strong></a></td><td><code>store setup/register/unregister/remove/list/doctor</code></td><td>创建和登记独立的 OpenSpec 规划仓库</td></tr>
         <tr><td><a href="#cli-context"><strong>诊断与上下文</strong></a></td><td><code>doctor</code>、<code>context</code></td><td>检查关联根目录并输出工作上下文</td></tr>
         <tr><td><a href="#cli-workset"><strong>Workset</strong></a></td><td><code>workset create/list/open/remove</code></td><td>保存和打开个人本机工作视图</td></tr>
         <tr><td><strong>浏览</strong></td><td><code>list</code>、<code>view</code>、<code>show</code></td><td>探索变更和规范</td></tr>
         <tr><td><strong>验证</strong></td><td><code>validate</code></td><td>检查变更和规范的问题</td></tr>
-        <tr><td><strong>生命周期</strong></td><td><code>archive</code></td><td>完成已完成的变更</td></tr>
+        <tr><td><a href="#cli-lifecycle"><strong>生命周期</strong></a></td><td><code>archive</code>、<a href="#cli-lifecycle-actions"><code>lifecycle actions</code></a></td><td>归档变更、只读查询生命周期动作</td></tr>
         <tr><td><strong>工作流</strong></td><td><code>new change</code>、<code>status</code>、<code>instructions</code>、<code>templates</code>、<code>schemas</code></td><td>产物驱动的工作流支持</td></tr>
         <tr><td><strong>Schema</strong></td><td><code>schema init</code>、<code>schema fork</code>、<code>schema validate</code>、<code>schema which</code></td><td>创建和管理自定义工作流</td></tr>
         <tr><td><strong>配置</strong></td><td><code>config</code></td><td>查看和修改设置</td></tr>
@@ -28,6 +28,8 @@
   <!-- 初始化与更新 -->
   <div class="subsection" id="cli-setup">
     <h3>初始化与更新</h3>
+    <p><strong>运行环境：</strong>npm 安装的 CLI 需要 Node.js <code>&gt;=22.20.0</code>；standalone 独立二进制无需安装 Node.js。</p>
+    <p><strong>技能安装：</strong>init 和 update 使用 CLI 包内的 skills，安装当前技能本身无需 Git 或联网。CLI 下载、升级及启用的遥测和版本检查另计。两者只安装技能，不再生成 <code>/opsx</code> 命令文件。</p>
 
     <div class="cli-cmd-block">
       <div class="cli-cmd-header">
@@ -43,13 +45,14 @@
           <table class="doc-table">
             <thead><tr><th>选项</th><th>描述</th></tr></thead>
             <tbody>
-              <tr><td><code>--tools &lt;list&gt;</code></td><td>非交互式配置 AI 工具。使用 all、none 或逗号分隔的列表</td></tr>
-              <tr><td><code>--language &lt;language&gt;</code></td><td>设置新规划产物的语言，例如 <code>简体中文</code></td></tr>
+              <tr><td><code>--tools &lt;list&gt;</code></td><td>非交互式配置 AI 工具。使用 all、none 或逗号分隔的列表；none 只初始化规划目录，不安装工具技能</td></tr>
+              <tr><td><code>--scope &lt;global|project&gt;</code></td><td>global 安装到本机，供所有项目使用；project 将技能保留在项目中</td></tr>
+              <tr><td><code>--language &lt;language&gt;</code></td><td>设置新规划产物的语言，例如 <code>简体中文</code>；指向外部 Store 的项目不能通过此选项修改 Store 语言</td></tr>
               <tr><td><code>--force</code></td><td>自动清理旧文件，无需提示；非交互式初始化也会自动清理旧产物</td></tr>
               <tr><td><code>--profile &lt;profile&gt;</code></td><td>覆盖此次初始化的全局 profile（core 或 custom）</td></tr>
               <tr><td><code>--no-animation</code></td><td>显示静态欢迎界面</td></tr>
-              <tr><td><code>--copilot-cloud</code></td><td>选中 <code>github-copilot</code> 时，明确启用 GitHub 托管 coding agent 文件</td></tr>
-              <tr><td><code>--no-copilot-cloud</code></td><td>关闭并保存云端集成设置，删除已有托管云端文件；不禁用编辑器中的 Copilot</td></tr>
+              <tr><td><code>--copilot-cloud</code></td><td>选中 <code>github-copilot</code> 时，明确启用 GitHub 托管 coding agent 文件；需要项目技能，与 global 范围冲突时报错</td></tr>
+              <tr><td><code>--no-copilot-cloud</code></td><td>关闭并保存云端集成设置，删除已有 OpenSpec 管理的云端文件，保留用户自定义文件；不禁用编辑器中的 Copilot</td></tr>
             </tbody>
           </table>
         </div>
@@ -58,8 +61,11 @@
           <pre><code># 交互式初始化，设置规划语言
 openspec init --language '简体中文'
 
-# 非交互式：配置 Claude 和 Cursor
-openspec init --tools claude,cursor --language '简体中文' --no-animation
+# 非交互式：为本机安装 Claude 和 Cursor 技能
+openspec init --scope global --tools claude,cursor --language '简体中文' --no-animation
+
+# 将技能保留在项目中
+openspec init --scope project --tools claude,cursor
 
 # 配置所有支持的工具，跳过 Copilot 云端文件
 openspec init --tools all --no-copilot-cloud
@@ -67,6 +73,10 @@ openspec init --tools all --no-copilot-cloud
 # 覆盖 profile
 openspec init --profile core</code></pre>
         </div>
+        <p><strong>安装位置：</strong>global 的共享技能位于 <code>~/.agents/skills/</code>；project 位于 <code>.agents/skills/</code>。工具需要独立入口时建立链接，Windows 的项目安装使用副本。</p>
+        <p><strong>范围优先级：</strong><code>--tools none</code> 不安装技能；其他情况下依次采用 <code>--scope</code>、已有项目技能或命令文件（保留 project）、非空的 <code>OPENSPEC_SKILLS_SCOPE</code>、全局 <code>config.json</code> 的 <code>skillsScope</code>。均未指定时默认 global；单独指定或交互选中的工具不支持全局技能，或请求 Copilot 云端时默认 project。<code>--tools all</code> 不因个别工具缺少全局支持而改为 project。无效的范围值会报错。</p>
+        <p><strong>全局默认：</strong><code>openspec config set skillsScope project</code> 设置本机新项目的安装偏好，不改已有项目。<code>openspec init --scope global</code> 会在全局安装成功后移除项目技能副本，不再另行询问是否切换。</p>
+        <p><strong>工具选择：</strong>省略 <code>--tools</code> 且需要配置工具时，交互终端显示选择器，非交互模式使用检测到的工具；全局范围可直接复用已安装的全局技能。非交互模式没有检测到工具且没有可复用的全局技能时失败。</p>
         <p><strong>Copilot 云端 opt-in：</strong>首次交互默认不启用；无交互且无既有选择时跳过。已有配置或托管文件会延续选择。启用后生成 <code>.github/workflows/copilot-setup-steps.yml</code> 和 <code>.github/agents/openspec.agent.md</code>。</p>
       </div>
     </div>
@@ -74,7 +84,7 @@ openspec init --profile core</code></pre>
     <div class="cli-cmd-block">
       <div class="cli-cmd-header">
         <code>openspec update</code>
-        <span class="cli-desc">升级 CLI 后更新 OpenSpec 指令文件</span>
+        <span class="cli-desc">按当前 CLI 和 profile 刷新已安装的技能</span>
       </div>
       <div class="cli-cmd-body">
         <div class="code-block">
@@ -89,10 +99,16 @@ openspec update
 # 供脚本读取计划
 openspec update --dry-run --json</code></pre>
         </div>
-        <p><strong>语法：</strong><code>openspec update [path] [--force] [--dry-run] [--json]</code>。<code>--force</code> 强制刷新，即使工具已是当前版本。</p>
-        <p><strong>--dry-run：</strong>不写项目文件、不检查网络升级。计划列出 <code>changes</code>、<code>notes</code>、<code>failures</code>，执行前先检查失败项。</p>
+        <p><strong>语法：</strong><code>openspec update [path] [--force] [--dry-run] [--json]</code>。<code>--force</code> 强制刷新，即使工具已是当前版本。技能内容与运行中的 CLI 一致，降级后也会刷新。</p>
+        <ul>
+          <li><strong>当前安装范围：</strong>默认只刷新当前范围的技能。项目已有本地技能、在 <code>openspec/config.yaml</code> 记住 <code>skillsScope: project</code>，或仍有待整理的工具旧目录时，更新留在项目内，不改全局技能。</li>
+          <li><strong>全局技能：</strong>已安装全局技能时，可在项目外或使用全局技能的项目中运行 update。项目本地更新只会提示如何刷新过期的全局技能。</li>
+          <li><strong>项目记忆：</strong>交互终端中未指定 <code>--force</code>，项目已有本地技能且尚未记住 project 选择时，会询问保留 project 或切换 global，默认保留。保留选择写入项目 <code>skillsScope: project</code>，供团队共享并停止重复询问；非交互模式不切换范围。</li>
+        </ul>
+        <p><strong>--dry-run：</strong>不改动项目集成文件、全局技能或安装范围设置，不询问更新选择，也不检查 CLI 升级。预览非交互更新计划，列出 <code>changes</code>、<code>notes</code>、<code>failures</code>；执行前先检查失败项。可与 <code>--force</code> 同用。</p>
+        <p><strong>首次提示：</strong>普通 dry-run 仍可能记录遥测披露或补全提示状态。需要全局设置零写入时，另设 <code>OPENSPEC_TELEMETRY=0</code> 与 <code>OPENSPEC_NO_COMPLETIONS=1</code>。</p>
         <p><strong>--json：</strong>仅可与 <code>--dry-run</code> 同用，单独使用会报错。</p>
-        <div class="tip-box"><strong>手改内容：</strong>update 会重写工具生成的技能和命令文件，也可能清理旧文件。不要依赖手改保留，先审查计划并备份。</div>
+        <div class="tip-box"><strong>手改内容：</strong>需要重装的受管理 <code>openspec</code> 和 <code>openspec-*</code> 技能文件夹会整体替换，包括其中自行添加的文件；不要依赖技能及引用文件的手改保留。旧命令文件仅在匹配 OpenSpec 生成内容时清理，已编辑的文件会保留并报告；无法读取或删除的文件也会留下并提示检查权限或链接。先审查计划并备份。</div>
       </div>
     </div>
     <div class="cli-cmd-block">
@@ -107,8 +123,9 @@ openspec update --dry-run --json</code></pre>
 openspec install [version]</code></pre>
         </div>
         <ul>
-          <li><code>version</code>：显示版本和安装来源；<code>--check</code> 检查新版本，<code>--json</code> 输出结构化报告。</li>
-          <li><code>install</code>：安装免 Node.js 的独立二进制，默认最新完整发布版；传入 <code>v1.15.0</code> 可锁定版本。</li>
+          <li><code>version</code>：显示版本和安装来源；<code>--check</code> 主动检查新版本，<code>--json</code> 输出结构化报告。只报告，不升级 CLI。</li>
+          <li><code>version --check</code>：遥测关闭或处于 CI 时仍检查；设置 <code>OPENSPEC_NO_UPDATE_CHECK</code> 才会显式禁用。测试环境 <code>NODE_ENV=test</code> 及 npm 安装的不安全 registry 覆盖也会禁用检查。禁用或离线仍退出 0。</li>
+          <li><code>install</code>：安装免 Node.js 的独立二进制，默认最新完整发布版；传入具体发布版本可锁定版本。</li>
           <li><strong>PATH：</strong>切换安装方式不会自动卸载旧副本。按输出提示手动处理旧安装，再打开新终端运行 <code>openspec version</code> 确认实际来源。</li>
         </ul>
         <p>安装方式和默认路径见<a href="#installation">安装指南</a>。这些安装命令会写入项目外目录，先取得用户同意。</p>
@@ -391,8 +408,9 @@ openspec show add-dark-mode --diff</code></pre>
         <ul>
           <li><code>--type change|spec</code>：同名时明确类型；<code>--store &lt;id&gt;</code> 选择规划根。</li>
           <li><code>--no-interactive</code>：禁用选择提示，脚本应直接传入名称。</li>
-          <li><code>--diff</code>：仅变更，显示 Delta 需求差异；<code>--deltas-only</code> 仅用于变更 JSON。</li>
-          <li><code>--requirements</code>、<code>--no-scenarios</code>、<code>--requirement &lt;id&gt;</code>：仅规范 JSON，筛选需求或排除场景；ID 从 1 起。</li>
+          <li><code>--diff</code>：仅变更，显示 Delta 需求差异；<code>--deltas-only</code> 仅用于变更 JSON，当前输出与普通变更 JSON 相同。<code>--requirements-only</code> 是已弃用别名，会警告。</li>
+          <li><code>--requirements</code>、<code>--no-scenarios</code>：仅规范 JSON，保留需求文本并清空场景数组。</li>
+          <li><code>-r, --requirement &lt;id&gt;</code>：仅规范 JSON，按从 1 起的位置选择单个需求；不能与 <code>--requirements</code> 同用。不适用于所选类型的选项会被忽略并警告。</li>
         </ul>
       </div>
     </div>
@@ -443,7 +461,7 @@ openspec validate --all --report findings --json</code></pre>
           <table class="doc-table">
             <thead><tr><th>选项</th><th>描述</th></tr></thead>
             <tbody>
-              <tr><td><code>--all</code> / <code>--changes</code> / <code>--specs</code></td><td>选择活跃变更和主规范的批量范围；all 不包含归档</td></tr>
+              <tr><td><code>--all</code> / <code>--changes</code> / <code>--specs</code></td><td>选择活跃变更和主规范的批量范围；all 不包含归档，并检查已配置的 lifecycle 块</td></tr>
               <tr><td><code>--archived</code></td><td>独立检查归档任务是否全部打勾及任务文件是否可读，不重新验证已合并的 Delta</td></tr>
               <tr><td><code>--report full|findings</code></td><td>仅限显式批量范围，不可带名称或混合归档与活跃范围；默认 full，findings 只列有问题的项目并保留完整汇总</td></tr>
               <tr><td><code>--strict</code></td><td>规范和活跃变更的 ERROR 或 WARNING 均导致失败；默认仅 ERROR 失败，INFO 不阻断</td></tr>
@@ -455,6 +473,13 @@ openspec validate --all --report findings --json</code></pre>
           </table>
         </div>
         <p><strong>失败退出：</strong>验证失败返回非零。<code>--all</code>、<code>--changes</code>、<code>--specs</code> 没有可解析的规划根时会报错。运行 <code>--archived</code> 前先确认项目目录或显式指定 <code>--store</code>，避免在错误目录得到空结果。</p>
+        <ul>
+          <li><strong>配置 YAML：</strong>所选根的 <code>openspec/config.yaml</code>（或 <code>config.yml</code>）不可读或无法解析时，验证在检查项目条目前失败，退出 1；JSON 的 <code>status</code> 使用 <code>unreadable_config</code> 或 <code>unparseable_config</code>。</li>
+          <li><strong>lifecycle：</strong>仅 <code>--all</code> 检查配置的生命周期动作，结果项为 <code>config/lifecycle</code>（JSON：<code>id: "lifecycle"</code>、<code>type: "config"</code>）。单项、<code>--changes</code>、<code>--specs</code> 不检查该块；详情用 <a href="#cli-lifecycle-actions"><code>openspec lifecycle actions</code></a> 查询。</li>
+          <li><strong>场景步骤：</strong>有正文的 <code>#### Scenario:</code> 缺少 <code>WHEN</code>/<code>GIVEN</code> 触发步骤或 <code>THEN</code> 结果步骤时产生 WARNING，<code>--strict</code> 下失败。只有标题、没有正文的场景不计数，不能满足需求的场景要求。</li>
+          <li><strong>Delta 分组：</strong>需求位于未知的 <code>## ... Requirements</code> 分组下时为 ERROR，例如 <code>## UPDATED Requirements</code>。使用 <code>## ADDED Requirements</code>、<code>## MODIFIED Requirements</code>、<code>## REMOVED Requirements</code>、<code>## RENAMED Requirements</code>；普通非 Delta 分组中的游离需求为 WARNING。</li>
+          <li><strong>frontmatter：</strong>Delta 文件允许开头的 YAML frontmatter，解析需求时跳过；archive 不将其带入主规范。</li>
+        </ul>
         <p><strong>验证范围：</strong>validate 检查规范结构和相关一致性，不运行代码测试；任务打勾也不代表实现已验证。</p>
       </div>
     </div>
@@ -501,6 +526,42 @@ openspec archive update-ci-config --skip-specs</code></pre>
     </div>
   </div>
 
+  <!-- 生命周期动作查询 -->
+  <div class="subsection" id="cli-lifecycle-actions">
+    <h3>lifecycle actions</h3>
+    <div class="cli-cmd-block">
+      <div class="cli-cmd-header">
+        <code>openspec lifecycle actions</code>
+        <span class="cli-desc">只读列出配置在工作流 hook 上的动作</span>
+      </div>
+      <div class="cli-cmd-body">
+        <div class="code-block">
+          <div class="code-header"><span>语法</span></div>
+          <pre><code>openspec lifecycle actions [--at &lt;hook&gt;] [--store &lt;id&gt;] [--json]</code></pre>
+        </div>
+        <div class="table-wrapper">
+          <table class="doc-table">
+            <thead><tr><th>选项</th><th>描述</th></tr></thead>
+            <tbody>
+              <tr><td><code>--at &lt;hook&gt;</code></td><td>按触发器顺序列出单个 hook 的动作及完整 instructions；省略时列出所有配置的 hook</td></tr>
+              <tr><td><code>--store &lt;id&gt;</code></td><td>读取已登记 Store 根的 lifecycle 配置，不与项目配置合并</td></tr>
+              <tr><td><code>--json</code></td><td>省略 --at 返回 <code>{ root, hooks }</code>；指定 --at 返回 <code>{ hook, root, actions }</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>hook 名称：</strong>内置支持 <code>change.create.before</code>、<code>change.create.completed</code>、<code>change.apply.before</code>、<code>change.apply.completed</code>、<code>change.archive.before</code>、<code>change.archive.completed</code>。自定义 hook 使用 <code>custom.</code> 前缀，后续每个点分段须为 kebab-case。</p>
+        <p><strong>--change &lt;name&gt;：</strong>此命令不支持该选项，不按变更筛选。读取某个变更的实现或归档动作，请使用 <code>openspec instructions apply --change &lt;name&gt; --json</code> 或 <code>openspec instructions archive --change &lt;name&gt; --json</code>。</p>
+        <p><strong>动作字段：</strong><code>id</code>、<code>mode</code>、<code>title</code>、<code>instructions</code>，以及配置时才返回的 <code>description</code>。未设置 title 时使用 id。<code>suggest</code> 由代理征求同意后处理，<code>auto</code> 无需另行询问，但仍受工具权限限制；actions 查询不执行动作、不启动代理。</p>
+        <p><strong>退出结果：</strong>没有动作时仍成功，单 hook 的 JSON 返回 <code>actions: []</code>。无效 hook、lifecycle 配置或根选择失败退出 1；JSON 返回 <code>status</code> 诊断，hook 和配置错误的 code 分别为 <code>invalid_lifecycle_hook</code>、<code>invalid_lifecycle_config</code>。</p>
+        <div class="code-block">
+          <div class="code-header"><span>终端示例</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+          <pre><code>openspec lifecycle actions
+openspec lifecycle actions --at change.apply.before --json</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 工作流命令 -->
   <div class="subsection" id="cli-workflow">
     <h3>工作流命令</h3>
@@ -516,23 +577,30 @@ openspec archive update-ci-config --skip-specs</code></pre>
 openspec status --all --json
 openspec status --all --store team-context --json</code></pre>
         </div>
-        <p><strong>选项：</strong><code>--change &lt;id&gt;</code> 或 <code>--all</code>（全部活跃变更），<code>--schema &lt;name&gt;</code> 覆盖工作流，<code>--json</code> 输出状态，<code>--store &lt;id&gt;</code> 选择规划根。</p>
+        <p><strong>选项：</strong><code>--change &lt;id&gt;</code> 与 <code>--all</code>（全部活跃变更）互斥；有活跃变更时必须选其一。<code>--schema &lt;name&gt;</code> 覆盖工作流，<code>--json</code> 输出状态，<code>--store &lt;id&gt;</code> 选择规划根。无活跃变更时可直接运行并成功返回空状态。</p>
         <p><strong>isPlanningComplete：</strong>只表示规划产物齐全；兼容别名 <code>isComplete</code> 也是这个含义，不表示任务完成、测试通过或可以直接归档。</p>
       </div>
     </div>
     <div class="cli-cmd-block">
       <div class="cli-cmd-header">
         <code>openspec instructions</code>
-        <span class="cli-desc">获取产物、实现或归档指令</span>
+        <span class="cli-desc">获取创建变更、产物、实现或归档指令</span>
       </div>
       <div class="cli-cmd-body">
         <div class="code-block">
           <div class="code-header"><span>终端示例</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-          <pre><code>openspec instructions proposal --change add-dark-mode --json
+          <pre><code>openspec instructions create --json
+openspec instructions proposal --change add-dark-mode --json
 openspec instructions apply --change add-dark-mode --json
 openspec instructions archive --change add-dark-mode --json</code></pre>
         </div>
-        <p><strong>语法：</strong><code>openspec instructions [artifact] [--change &lt;id&gt;] [--schema &lt;name&gt;] [--store &lt;id&gt;] [--json]</code>。apply 和 archive 是保留的工作流分支，输出指令，不直接实现或归档。</p>
+        <p><strong>语法：</strong><code>openspec instructions &lt;artifact|create|apply|archive&gt; [--change &lt;id&gt;] [--schema &lt;name&gt;] [--store &lt;id&gt;] [--json]</code>。参数必须提供；这些命令只输出指令，不创建文件、不直接实现或归档。</p>
+        <ul>
+          <li><strong>create：</strong>读取创建变更的项目上下文，不需要变更名称。仅在没有 <code>--change</code> 和 <code>--schema</code> 时进入该分支；带任一选项时改为读取 schema 中名为 create 的产物。</li>
+          <li><strong>产物、apply、archive：</strong>必须提供 <code>--change</code>；<code>--store</code> 选择已登记规划根。产物和 apply 用 <code>--schema</code> 覆盖工作流，省略时按变更元数据、项目配置及默认值解析；archive 接受但不使用 <code>--schema</code>。</li>
+          <li><strong>lifecycle：</strong>create、apply、archive 有匹配动作时返回可选字段 <code>lifecycle</code>：<code>before</code>、<code>completed</code> 对应 <code>change.&lt;step&gt;.before</code> 和 <code>change.&lt;step&gt;.completed</code>，按触发器顺序排列；<code>handling</code> 提供代理处理指引。没有动作的 checkpoint 省略，无匹配动作时整个字段省略。动作字段见 <a href="#cli-lifecycle-actions">lifecycle actions</a>。</li>
+          <li><strong>lifecycleError：</strong>配置无效时返回 <code>message</code>、<code>issues</code>、<code>fix</code>，不返回 lifecycle；其余指令保留，命令仍退出 0。先修复配置，不把这个退出码当作动作可执行的证明。</li>
+        </ul>
       </div>
     </div>
     <div class="cli-cmd-block">
@@ -683,9 +751,14 @@ openspec config profile
 # 快速切换到 core profile
 openspec config profile core
 
+# 为本机新项目默认使用项目技能
+openspec config set skillsScope project
+
 # 在编辑器中编辑
 openspec config edit</code></pre>
         </div>
+        <p><strong>profile：</strong>core 选择 propose、explore、apply、update、sync、archive；custom 使用配置的 workflows，包含 archive 或 bulk-archive 时会补入 sync。非空工作流集合还安装入口技能 <code>openspec</code>。</p>
+        <p><strong>delivery：</strong>已失效。仍兼容解析 <code>both</code>、<code>skills</code>、<code>commands</code>，但不影响 init 或 update，不能用它启用命令安装。</p>
       </div>
     </div>
   </div>
@@ -702,10 +775,11 @@ openspec config edit</code></pre>
           <tr><td><code>NO_COLOR</code></td><td>设置时禁用彩色输出，也可使用全局 <code>--no-color</code></td></tr>
           <tr><td><code>OPENSPEC_NO_ANIMATION</code></td><td>只要设置（即使空值）就禁用 init 欢迎动画；单次可用 <code>--no-animation</code></td></tr>
           <tr><td><code>OPENSPEC_NO_COMPLETIONS=1</code></td><td>禁用首次 Shell 补全提示，不卸载已有补全</td></tr>
-          <tr><td><code>OPENSPEC_NO_UPDATE_CHECK</code></td><td>只要设置就禁用版本网络检查，不阻止主动安装</td></tr>
-          <tr><td><code>OPENSPEC_TELEMETRY=0</code></td><td>禁用匿名命令名和版本统计，也禁用版本检查；可用 <code>openspec config set telemetry.enabled false</code> 持久关闭</td></tr>
-          <tr><td><code>DO_NOT_TRACK=1</code></td><td>禁用追踪和版本检查</td></tr>
-          <tr><td><code>CI=true</code></td><td>自动关闭遥测、版本检查和首次补全提示</td></tr>
+          <tr><td><code>OPENSPEC_SKILLS_SCOPE</code></td><td>init 的 global 或 project 范围偏好；去除首尾空白后非空才生效。优先级低于 --scope 和已有项目技能，高于全局 config.json 的 skillsScope；无效值报错</td></tr>
+          <tr><td><code>OPENSPEC_NO_UPDATE_CHECK</code></td><td>只要设置（即使空值）就禁用后台版本检查和主动 <code>version --check</code>，不阻止主动安装</td></tr>
+          <tr><td><code>OPENSPEC_TELEMETRY=0</code></td><td>禁用匿名命令名和版本统计及后台版本检查，不禁用 <code>version --check</code>；可用 <code>openspec config set telemetry.enabled false</code> 持久关闭</td></tr>
+          <tr><td><code>DO_NOT_TRACK=1</code></td><td>禁用追踪和后台版本检查，不禁用 <code>version --check</code></td></tr>
+          <tr><td><code>CI=true</code></td><td>自动关闭遥测、后台版本检查和首次补全提示，不禁用 <code>version --check</code></td></tr>
           <tr><td><code>OPENSPEC_INSTALL_DIR</code>、<code>OPENSPEC_VERSION</code></td><td>独立安装目录和版本覆盖，示例见<a href="#installation">安装指南</a></td></tr>
         </tbody>
       </table>

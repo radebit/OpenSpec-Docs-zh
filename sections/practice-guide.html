@@ -14,7 +14,8 @@
       希望系统学习 OpenSpec 的开发者，包括：想要提升 AI 编码效率的个人开发者、希望规范化 AI 协作流程的团队 Leader、以及对规范驱动开发（Spec-Driven Development）感兴趣的技术人员。
     </div>
   </div>
-  <p>AI 对话示例使用 Claude Code 的 <code>/opsx:</code> 拼写，其他工具请查看 <a href="#tool-invocation">调用方式</a>。扩展工作流需先通过 <code>openspec config profile</code> 选中，再运行 <code>openspec update</code>。</p>
+  <p>通用说明使用技能名，AI 对话示例使用 Claude Code 的 <code>/openspec-propose</code> 等技能调用。Codex 使用 <code>$openspec-propose</code>，其他工具请查看 <a href="#tool-invocation">调用方式</a>。可选工作流需先通过 <code>openspec config profile</code> 选中，再在终端运行 <code>openspec update</code> 刷新安装。</p>
+  <div class="tip-box">不确定该用哪个技能时，从 <a href="#cmd-router"><code>openspec</code> 路由入口</a>开始。查询状态只得到回答与下一步建议，不会推进工作流。</div>
 </section>
 
 <!-- ======================== Part 1: 深入理解 OpenSpec ======================== -->
@@ -234,7 +235,7 @@
         </div>
         <div class="afd-node afd-leaf">tasks</div>
         <div class="afd-arrow">↓</div>
-        <div class="afd-node afd-impl">implement（/opsx:apply）</div>
+        <div class="afd-node afd-impl">implement（openspec-apply-change）</div>
       </div>
     </div>
   </div>
@@ -250,7 +251,7 @@
 
   <div class="subsection" id="practice-workflow">
     <h3>2.1 工作流选择策略</h3>
-    <p>OpenSpec 提供两种主要工作流，选择合适的工作流能显著提升效率。</p>
+    <p>默认 core 包含 6 个工作流技能，并安装 <code>openspec</code> 路由入口。另有 6 个可选工作流：<code>openspec-new-change</code>、<code>openspec-continue-change</code>、<code>openspec-ff-change</code>、<code>openspec-verify-change</code>、<code>openspec-bulk-archive-change</code>、<code>openspec-onboard</code>，按需加入 custom profile。共 12 个工作流，router 不在选择列表中。选择非空工作流集合时另含路由；空 custom 集合不安装技能。</p>
 
     <div class="workflow-comparison">
       <div class="wfc-card wfc-core">
@@ -259,10 +260,10 @@
           <h4>Core 快速路径</h4>
         </div>
         <div class="wfc-flow">
-          <code>/opsx:propose</code> → <code>/opsx:apply</code> → <code>/opsx:archive</code>
+          <code>openspec-propose</code> → <code>openspec-apply-change</code> → <code>openspec-archive-change</code>
         </div>
         <div class="wfc-body">
-          <p>core 同时包含 <code>explore</code>、<code>update</code> 和 <code>sync</code>。需求变化时用 update 修订规划，需提前合并规范时用 sync；归档前仍需审查和验证。</p>
+          <p>core 同时包含 <code>openspec-explore</code>、<code>openspec-update-change</code> 和 <code>openspec-sync-specs</code>。需求变化时修订规划，需要提前合并规范时同步 Delta；归档前仍应审查并执行适合项目的检查。</p>
           <p><strong>适用场景：</strong></p>
           <ul>
             <li>需求明确的中小型功能</li>
@@ -270,17 +271,17 @@
             <li>时间紧迫需要快速交付</li>
             <li>个人项目或快速原型</li>
           </ul>
-          <p><strong>优势：</strong>一条命令生成所有产物，最小化仪式感</p>
+          <p><strong>优势：</strong><code>openspec-propose</code> 一次生成实现所需规划及依赖，完成后停下等待审查与另行实现授权。</p>
         </div>
       </div>
 
       <div class="wfc-card wfc-expanded">
         <div class="wfc-header">
           <span class="wfc-badge wfc-badge-alt">精细控制</span>
-          <h4>Expanded 扩展路径</h4>
+          <h4>可选工作流精细路径</h4>
         </div>
         <div class="wfc-flow">
-          <code>/opsx:new</code> → <code>/opsx:continue</code> → <code>/opsx:apply</code> → <code>/opsx:verify</code> → <code>/opsx:archive</code>
+          <code>openspec-new-change</code> → <code>openspec-continue-change</code> → <code>openspec-apply-change</code> → <code>openspec-verify-change</code> → <code>openspec-archive-change</code>
         </div>
         <div class="wfc-body">
           <p><strong>适用场景：</strong></p>
@@ -302,14 +303,14 @@
         <pre><code>你能在 30 秒内描述清楚「做什么」吗？
 ├── 是 → 需求明确
 │   ├── 功能复杂度高（>10 个任务）？
-│   │   ├── 是 → 使用 Expanded（/opsx:new + /opsx:ff）
-│   │   └── 否 → 使用 Core（/opsx:propose）
+│   │   ├── 是 → 用 openspec-ff-change 创建新变更并生成所需规划
+│   │   └── 否 → 使用 Core（openspec-propose）
 │   └── 需要团队审查？
-│       ├── 是 → 使用 Expanded（/opsx:continue 逐步审查）
-│       └── 否 → 使用 Core（/opsx:propose）
+│       ├── 是 → 用 openspec-new-change，再用 openspec-continue-change 逐步审查
+│       └── 否 → 使用 Core（openspec-propose）
 │
 └── 否 → 需求不明确
-    └── 先使用 /opsx:explore 探索，然后选择合适路径</code></pre>
+    └── 先使用 openspec-explore 探索，然后选择合适路径</code></pre>
       </div>
     </div>
   </div>
@@ -412,7 +413,7 @@
 - THEN 显示二维码供 Authenticator App 扫描
 - AND 用户需输入验证码确认激活</code></pre>
         </div>
-        <p class="dp-effect">归档效果：追加到主规范末尾</p>
+        <p class="dp-effect">同步效果：加入主规范；同名需求已存在时按修改合并，目标内容已一致时不重复写入。</p>
       </div>
 
       <div class="dp-card">
@@ -431,7 +432,7 @@
 - THEN 会话被作废
 - AND 用户需重新登录</code></pre>
         </div>
-        <p class="dp-effect">归档效果：替换主规范中同名需求。必须带上该需求的完整内容和需要保留的所有场景，不能只写变化的几行。</p>
+        <p class="dp-effect">同步效果：把描述和场景变化合并到主规范，保留未涉及内容。Delta 必须带完整需求及所有保留场景，不能只写变化的几行。</p>
       </div>
 
       <div class="dp-card">
@@ -443,7 +444,7 @@
 ### Requirement: 记住我功能
 （因支持 2FA 而废弃。用户应在每次会话重新认证。）</code></pre>
         </div>
-        <p class="dp-effect">归档效果：从主规范中删除该需求</p>
+        <p class="dp-effect">同步效果：删除整个需求。若删除最后一个需求，须满足 <code>retire_capabilities: true</code>、没有额外作者内容且路径位于真实 specs 根目录内等退休条件；否则停止，不能留下空规范。</p>
       </div>
     </div>
   </div>
@@ -511,6 +512,7 @@ rules:
 
   <div class="subsection" id="hands-on-setup">
     <h3>3.1 环境准备</h3>
+    <p>下面的初始化命令仅在你决定使用 OpenSpec 后执行。技能写入前必须确认 resolved root；无 root 的显式请求先停下确认初始化、选定 store 或本次不使用 OpenSpec。自动选择技能但用户未提及 OpenSpec 时，正常回答且不创建目录。错误的 store 声明必须先修复，不能按未初始化处理。</p>
     
     <div class="steps-container">
       <div class="step">
@@ -520,7 +522,7 @@ rules:
           <p>独立二进制无需 Node.js，安装步骤见 <a href="#installation">安装指南</a>。已有包管理器安装可继续使用原方式。</p>
           <div class="code-block">
             <div class="code-header"><span>bash</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-            <pre><code># 包管理器安装示例（需 Node.js 20.19.0+）
+            <pre><code># 包管理器安装示例（需 Node.js 22.20.0+）
 npm install -g @fission-ai/openspec@latest
 
 # 验证安装
@@ -573,8 +575,8 @@ vim openspec/config.yaml</code></pre>
         <div class="case-phase-body">
           <p>在 AI 编码助手的对话窗口中输入：</p>
           <div class="code-block">
-            <div class="code-header"><span>AI 对话</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-            <pre><code>/opsx:propose add-dark-mode
+            <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+            <pre><code>/openspec-propose add-dark-mode
 
 我想为应用添加暗色模式功能，包括：
 1. 在设置页面添加主题切换开关
@@ -622,7 +624,7 @@ openspec view</code></pre>
             </ul>
           </div>
           <div class="tip-box">
-            <strong>修订规划：</strong>运行 <code>/opsx:update add-dark-mode</code>，描述要调整的内容。AI 会先确认每项修订，再原地更新规划；这不会自动开始实现，也不会重置已完成任务。
+            <strong>修订规划：</strong>在 Claude Code 调用 <code>/openspec-update-change add-dark-mode</code>，描述要调整的内容。AI 逐项确认后原地更新规划，不自动实现，也不重置已完成任务。终端 <code>openspec update</code> 只刷新安装。若修订影响代码，重新授权 <code>openspec-apply-change</code>；规划与实现均完成后交给 <code>openspec-archive-change</code>，不直接执行 CLI 归档。
           </div>
         </div>
       </div>
@@ -634,10 +636,10 @@ openspec view</code></pre>
         </div>
         <div class="case-phase-body">
           <div class="code-block">
-            <div class="code-header"><span>AI 对话</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-            <pre><code>/opsx:apply</code></pre>
+            <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+            <pre><code>/openspec-apply-change</code></pre>
           </div>
-          <p>AI 将按照 tasks.md 中的清单逐项实现：</p>
+          <p>在默认 Schema 下，<code>openspec-apply-change</code> 按 tasks.md 清单逐项实现；自定义 Schema 以 CLI 返回的 <code>contextFiles</code>、<code>sourcePath</code> 和 <code>line</code> 为准。它不保证自动测试，需按任务指定的验证方式检查并核对执行结果。</p>
           <div class="apply-progress">
             <div class="ap-item ap-done">✓ 1.1 创建 ThemeContext</div>
             <div class="ap-item ap-done">✓ 1.2 添加 CSS 自定义属性</div>
@@ -663,10 +665,10 @@ openspec view</code></pre>
         </div>
         <div class="case-phase-body">
           <div class="code-block">
-            <div class="code-header"><span>AI 对话</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-            <pre><code>/opsx:verify</code></pre>
+            <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+            <pre><code>/openspec-verify-change</code></pre>
           </div>
-          <p><code>verify</code> 是扩展工作流，需先启用；也可自行审查代码并运行项目测试。任务全部打勾不代表这些检查已经执行。</p>
+          <p><code>openspec-verify-change</code> 是可选工作流，需先安装；它只读检查并输出报告（report-only），不修复代码、不归档、不执行 apply 生命周期动作。也可自行审查代码并运行项目测试。任务全勾不代表这些检查已执行；证据缺失必须报告 Not verified，未定义或有意跳过的检查为 Not applicable，不冒充 PASS，也不新增归档硬门槛。</p>
           <p>AI 将检查实现是否与产物一致：</p>
           <ul>
             <li><strong>Completeness</strong>：所有任务是否完成？所有需求是否实现？</li>
@@ -683,16 +685,17 @@ openspec view</code></pre>
         </div>
         <div class="case-phase-body">
           <div class="code-block">
-            <div class="code-header"><span>AI 对话</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
-            <pre><code>/opsx:archive</code></pre>
+            <div class="code-header"><span>Claude Code 对话示意（非实测）</span><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+            <pre><code>/openspec-archive-change</code></pre>
           </div>
           <p>归档过程会：</p>
           <ol>
-            <li>检查规划、任务和 Delta 状态；遇到同步冲突或验证阻塞时停止。</li>
-            <li>同步 Delta 到 <code>openspec/specs/ui/spec.md</code>；已提前同步的相同操作不会重复修改。</li>
-            <li>同步成功后移至 <code>openspec/changes/archive/YYYY-MM-DD-add-dark-mode/</code>，保留完整产物。</li>
+            <li>检查规划和任务，未完成时警告并确认；先检查归档目标是否重名，冲突时在同步前停止。</li>
+            <li>对照 Delta 与主规范，询问同步、明确不同步或取消；同步被选中后，在同一会话调用 <code>openspec-sync-specs</code> 并等待完成，不在后台执行。</li>
+            <li>同步执行 <code>openspec validate --specs</code> 时保留选定 store；同步失败或验证失败立即停归档。成功后按主规范结构和四类 Delta 操作核对当前文件，内容未对齐也不移动。</li>
+            <li>移动前再次检查目标，无冲突才移至 <code>openspec/changes/archive/YYYY-MM-DD-add-dark-mode/</code>，保留完整产物；明确选择不同步时报告 Sync skipped，而不是规范已同步。</li>
           </ol>
-          <p>日期使用运行机器的本地日期。归档失败不能当作成功；应按错误提示恢复或重试，而不是直接删除活动变更。</p>
+          <p>日期使用运行机器的本地日期；名称已有日期前缀时不再叠加。归档失败不能当作成功，应保留活动变更并按错误提示修复。此流程交给 <code>openspec-archive-change</code>，不以 CLI 代替技能。</p>
         </div>
       </div>
     </div>
@@ -700,6 +703,7 @@ openspec view</code></pre>
 
   <div class="subsection" id="hands-on-cli">
     <h3>3.3 CLI 常用命令速查</h3>
+    <p>以下在终端执行，用于查询、校验和刷新安装；工作流仍通过对话中的技能完成。CLI 不执行生命周期动作的 instructions，见 <a href="#lifecycle-actions">生命周期动作</a>。</p>
     
     <div class="cli-cheatsheet">
       <div class="table-wrapper">
@@ -711,8 +715,8 @@ openspec view</code></pre>
             <tr><td><code>openspec view</code></td><td>交互式仪表板</td><td><code>openspec view</code></td></tr>
             <tr><td><code>openspec validate</code></td><td>验证产物格式</td><td><code>openspec validate --all</code></td></tr>
             <tr><td><code>openspec status</code></td><td>查看产物完成状态</td><td><code>openspec status --change add-dark-mode</code></td></tr>
-            <tr><td><code>openspec archive</code></td><td>归档变更（CLI 方式）</td><td><code>openspec archive add-dark-mode -y</code></td></tr>
-            <tr><td><code>openspec update</code></td><td>更新 AI 工具配置</td><td><code>openspec update</code></td></tr>
+            <tr><td><code>openspec doctor</code></td><td>诊断安装与项目问题</td><td><code>openspec doctor</code></td></tr>
+            <tr><td><code>openspec update</code></td><td>刷新已安装技能，不修订规划</td><td><code>openspec update</code></td></tr>
             <tr><td><code>openspec config profile</code></td><td>配置工作流 profile</td><td><code>openspec config profile core</code></td></tr>
           </tbody>
         </table>
@@ -742,11 +746,11 @@ openspec view</code></pre>
           <li><strong>完善项目配置</strong>：在 <code>openspec/config.yaml</code> 中记录语言、约束和文档入口；会随代码变化的结构和实现应由 AI 读取仓库确认。</li>
           <li><strong>添加产物规则</strong>：为特定产物添加 rules，如要求 specs 必须使用 Given/When/Then 格式</li>
           <li><strong>使用高质量模型</strong>：OpenSpec 官方推荐使用 Claude Opus 4.5 或 GPT 5.2 等高推理能力模型</li>
-          <li><strong>提供更多上下文</strong>：在 <code>/opsx:propose</code> 时提供更详细的描述</li>
+          <li><strong>提供更多上下文</strong>：使用 <code>openspec-propose</code> 时提供更详细的描述</li>
         </ol>
         <div class="code-block">
           <div class="code-header"><span>示例：增强的提案描述</span></div>
-          <pre><code>/opsx:propose add-dark-mode
+          <pre><code>/openspec-propose add-dark-mode
 
 ## 背景
 - 用户调研显示 60% 用户希望有暗色模式
@@ -769,16 +773,16 @@ openspec view</code></pre>
     <div class="faq-item">
       <div class="faq-question" onclick="toggleFaq(this)">
         <span class="faq-icon">Q</span>
-        <span class="faq-text">AI 工具无法识别 /opsx 命令怎么办？</span>
+        <span class="faq-text">AI 工具无法识别 OpenSpec 技能怎么办？</span>
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-answer">
         <p><strong>可能原因及解决方案：</strong></p>
         <ol>
-          <li><strong>未初始化</strong>：运行 <code>openspec init</code> 初始化项目</li>
+          <li><strong>无 resolved root</strong>：显式请求 OpenSpec 或调用技能时，停下确认是 <code>openspec init</code>、<code>--store &lt;id&gt;</code> 还是本次不使用 OpenSpec。未提及 OpenSpec、由 agent 自动选中技能时，正常回答原请求，不创建目录。store 未注册或声明格式错误须先展示并修复错误，不能当成未初始化。</li>
           <li><strong>配置过期</strong>：先升级 CLI，再运行 <code>openspec update --dry-run</code> 预览；确认后执行 <code>openspec update</code>。</li>
-          <li><strong>调用拼写不同</strong>：Codex 使用 <code>$openspec-propose</code>，Kimi 使用 <code>/skill:openspec-propose</code>；没有命令文件不一定是故障，见 <a href="#tool-invocation">调用方式</a>。</li>
-          <li><strong>未安装该工作流</strong>：通过 <code>openspec config profile</code> 选中扩展工作流，再更新项目配置。</li>
+          <li><strong>调用拼写不同</strong>：Claude Code 使用 <code>/openspec-propose</code>，Codex 使用 <code>$openspec-propose</code>，Kimi 使用 <code>/skill:openspec-propose</code>，GSD 与 Rovo Dev CLI 则直接请求使用技能。见 <a href="#tool-invocation">调用方式</a>。</li>
+          <li><strong>未安装该工作流</strong>：停在缺失技能步骤，用 <code>openspec config profile</code> 选中工作流，再运行 <code>openspec update</code> 安装；不以 CLI 代替技能，不擅自跳过步骤。</li>
           <li><strong>工具未选择或需重新加载</strong>：检查 <code>--tools</code> 设置，按 init 输出决定是否重启工具。</li>
         </ol>
         <div class="code-block">
@@ -791,7 +795,7 @@ openspec update --dry-run
 
 # 确认后刷新
 openspec update</code></pre>
-          <p><code>--force</code> 会绕过旧文件清理提示或重写生成文件。不要把它当成默认修复步骤；先检查待删除、迁移和覆盖的内容。</p>
+          <p>不要把 <code>--force</code> 当成默认修复步骤；先检查预览中待删除或覆盖的文件，保留自己的修改。</p>
         </div>
       </div>
     </div>
@@ -805,13 +809,13 @@ openspec update</code></pre>
       <div class="faq-answer">
         <p>OpenSpec 支持并行变更，但当多个变更修改同一个规范时需要注意：</p>
         <ol>
-          <li><strong>检查冲突</strong>：启用 <code>bulk-archive</code> 后，它会检查重叠规范并结合实现提出合并建议，不保证仅按时间顺序就能解决。</li>
-          <li><strong>先归档依赖变更</strong>：如果 B 依赖 A，先归档 A，再通过 <code>update</code> 修订 B 的 Delta 与规划。</li>
+          <li><strong>检查冲突</strong>：安装 <code>openspec-bulk-archive-change</code> 后，先检查归档目标，再检查重叠规范并结合实现提出合并建议，不保证仅按时间顺序就能解决。</li>
+          <li><strong>先归档依赖变更</strong>：如果 B 依赖 A，先用 <code>openspec-archive-change</code> 归档 A，再用 <code>openspec-update-change</code> 修订 B 的 Delta 与规划。</li>
           <li><strong>确认再归档</strong>：冲突或 sync 验证失败时先修正 Delta，重新验证；未解决的阻塞不能继续移动变更目录。</li>
         </ol>
         <div class="code-block">
-          <div class="code-header"><span>AI 对话 — 批量归档</span></div>
-          <pre><code>/opsx:bulk-archive
+          <div class="code-header"><span>Claude Code 对话示意：批量归档（非实测）</span></div>
+          <pre><code>/openspec-bulk-archive-change
 
 # AI 会检测冲突并提示：
 # ⚠ add-dark-mode 和 update-theme-system 都修改 specs/ui/
@@ -853,13 +857,13 @@ openspec update</code></pre>
         <span class="faq-toggle">+</span>
       </div>
       <div class="faq-answer">
-        <p>当前有 50 个集成目标（含通用 skills 目录），部分工具仅提供技能。完整清单与路径见 <a href="#supported-tools">支持的工具</a>。</p>
+        <p>支持多种 AI 工具，工作流统一以技能安装。工具的输入入口并不完全相同，调用示例见 <a href="#tool-invocation">调用方式</a>，完整清单与路径见 <a href="#supported-tools">支持的工具</a>。</p>
         <div class="tools-mini-grid">
-          <span>Claude Code</span><span>Cursor</span><span>Windsurf</span><span>GitHub Copilot</span>
-          <span>Kiro</span><span>Cline</span><span>RooCode</span><span>Continue</span>
-          <span>Qoder</span><span>Gemini CLI</span><span>Amazon Q</span><span>Trae</span>
+          <span>Claude Code</span><span>Cursor</span><span>Devin Desktop（原 Windsurf）</span><span>GitHub Copilot</span>
+          <span>Kiro</span><span>Cline</span><span>Zoo Code</span><span>Continue</span>
+          <span>Qoder</span><span>Gemini CLI</span><span>Codex</span><span>Trae</span>
         </div>
-        <p>完整列表请参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs/supported-tools.md" target="_blank">官方文档</a></p>
+        <p>完整列表请参考 <a href="https://github.com/Fission-AI/OpenSpec/blob/main/docs-lab/reference/supported-tools.md" target="_blank">官方文档</a></p>
       </div>
     </div>
 
@@ -878,7 +882,7 @@ openspec update</code></pre>
         </ol>
         <div class="code-block">
           <div class="code-header"><span>创建反向变更示例</span></div>
-          <pre><code>/opsx:propose revert-dark-mode
+          <pre><code>/openspec-propose revert-dark-mode
 
 需要回滚暗色模式功能，原因是与第三方组件库存在兼容性问题。
 参考归档：openspec/changes/archive/2025-01-24-add-dark-mode/</code></pre>
@@ -956,7 +960,7 @@ openspec schema init rapid \
         <li><strong>产物递进</strong>：Proposal → Specs → Design → Tasks，逐步明确</li>
         <li><strong>Delta 机制</strong>：增量描述变化，完美适配存量项目</li>
         <li><strong>可追溯</strong>：完整的变更历史和审计轨迹</li>
-        <li><strong>灵活工作流</strong>：Core 快速路径 vs Expanded 精细控制</li>
+        <li><strong>灵活工作流</strong>：Core 快速路径与可选工作流精细控制，统一从技能入口使用</li>
       </ul>
     </div>
 

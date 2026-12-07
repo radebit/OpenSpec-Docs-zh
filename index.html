@@ -6,7 +6,7 @@
 <title>OpenSpec — AI 原生规范驱动开发系统</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="shortcut icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="styles.css?v=1.15.0-ui5">
+<link rel="stylesheet" href="styles.css?v=2.3.0-ui5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
@@ -21,13 +21,13 @@
   <div class="nav-brand">
     <img src="assets/openspec_pixel_dark.svg" alt="OpenSpec" class="nav-logo" />
     <span class="nav-title">OpenSpec</span>
-    <span class="nav-version">v1.15.0</span>
+    <span class="nav-version">v2.3.0</span>
   </div>
   <nav class="nav-links">
     <a href="#overview" class="nav-link">概览</a>
     <a href="#getting-started" class="nav-link">快速开始</a>
     <a href="#concepts" class="nav-link">核心概念</a>
-    <a href="#commands" class="nav-link">命令参考</a>
+    <a href="#commands" class="nav-link">技能参考</a>
     <a href="#cli" class="nav-link">CLI</a>
     <a href="#workflows" class="nav-link">工作流</a>
     <a href="#customization" class="nav-link">定制化</a>
@@ -66,19 +66,20 @@
       <a href="#concepts-stores" class="sidebar-link">Store 与 Workset（Beta）</a>
     </div>
     <div class="sidebar-section">
-      <div class="sidebar-section-title">工作流命令</div>
-      <a href="#cmd-propose" class="sidebar-link"><code>/opsx:propose</code></a>
-      <a href="#cmd-explore" class="sidebar-link"><code>/opsx:explore</code></a>
-      <a href="#cmd-new" class="sidebar-link"><code>/opsx:new</code></a>
-      <a href="#cmd-continue" class="sidebar-link"><code>/opsx:continue</code></a>
-      <a href="#cmd-ff" class="sidebar-link"><code>/opsx:ff</code></a>
-      <a href="#cmd-apply" class="sidebar-link"><code>/opsx:apply</code></a>
-      <a href="#cmd-update" class="sidebar-link"><code>/opsx:update</code></a>
-      <a href="#cmd-verify" class="sidebar-link"><code>/opsx:verify</code></a>
-      <a href="#cmd-sync" class="sidebar-link"><code>/opsx:sync</code></a>
-      <a href="#cmd-archive" class="sidebar-link"><code>/opsx:archive</code></a>
-      <a href="#cmd-bulk-archive" class="sidebar-link"><code>/opsx:bulk-archive</code></a>
-      <a href="#cmd-onboard" class="sidebar-link"><code>/opsx:onboard</code></a>
+      <div class="sidebar-section-title">工作流技能</div>
+      <a href="#cmd-router" class="sidebar-link"><code>openspec</code></a>
+      <a href="#cmd-propose" class="sidebar-link"><code>openspec-propose</code></a>
+      <a href="#cmd-explore" class="sidebar-link"><code>openspec-explore</code></a>
+      <a href="#cmd-new" class="sidebar-link"><code>openspec-new-change</code></a>
+      <a href="#cmd-continue" class="sidebar-link"><code>openspec-continue-change</code></a>
+      <a href="#cmd-ff" class="sidebar-link"><code>openspec-ff-change</code></a>
+      <a href="#cmd-apply" class="sidebar-link"><code>openspec-apply-change</code></a>
+      <a href="#cmd-update" class="sidebar-link"><code>openspec-update-change</code></a>
+      <a href="#cmd-verify" class="sidebar-link"><code>openspec-verify-change</code></a>
+      <a href="#cmd-sync" class="sidebar-link"><code>openspec-sync-specs</code></a>
+      <a href="#cmd-archive" class="sidebar-link"><code>openspec-archive-change</code></a>
+      <a href="#cmd-bulk-archive" class="sidebar-link"><code>openspec-bulk-archive-change</code></a>
+      <a href="#cmd-onboard" class="sidebar-link"><code>openspec-onboard</code></a>
       <a href="#tool-invocation" class="sidebar-link">各工具调用方式</a>
     </div>
     <div class="sidebar-section">
@@ -89,7 +90,8 @@
       <a href="#cli-workset" class="sidebar-link">Workset（Beta）</a>
       <a href="#cli-browse" class="sidebar-link">浏览命令</a>
       <a href="#cli-validate" class="sidebar-link">验证命令</a>
-      <a href="#cli-lifecycle" class="sidebar-link">生命周期命令</a>
+      <a href="#cli-lifecycle" class="sidebar-link">创建与归档</a>
+      <a href="#cli-lifecycle-actions" class="sidebar-link">生命周期动作查询</a>
       <a href="#cli-workflow" class="sidebar-link">工作流命令</a>
       <a href="#cli-schema" class="sidebar-link">Schema 命令</a>
       <a href="#cli-config" class="sidebar-link">配置命令</a>
@@ -98,6 +100,7 @@
       <div class="sidebar-section-title">进阶</div>
       <a href="#workflows" class="sidebar-link">工作流模式</a>
       <a href="#customization" class="sidebar-link">自定义配置</a>
+      <a href="#lifecycle-actions" class="sidebar-link">生命周期动作</a>
       <a href="#supported-tools" class="sidebar-link">支持的工具</a>
       <a href="#multi-language" class="sidebar-link">多语言支持</a>
       <a href="#contributing" class="sidebar-link">参与贡献</a>
@@ -168,7 +171,7 @@
       </div>
       <div class="hero-stats">
         <div class="stat-item">
-          <span class="stat-number">50</span>
+          <span class="stat-number">多工具</span>
           <span class="stat-label">工具集成目标</span>
         </div>
         <div class="stat-divider"></div>
@@ -202,7 +205,7 @@
         <span class="terminal-title">AI 对话 — 添加暗色模式</span>
       </div>
       <div class="terminal-body">
-        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/opsx:propose add-dark-mode</span></div>
+        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/openspec-propose add-dark-mode</span></div>
         <div class="term-line term-output">AI:  已创建 openspec/changes/add-dark-mode/</div>
         <div class="term-line term-success">     ✓ proposal.md — 为什么做、做什么</div>
         <div class="term-line term-success">     ✓ specs/       — 需求与验收场景</div>
@@ -210,7 +213,7 @@
         <div class="term-line term-success">     ✓ tasks.md     — 实现任务清单</div>
         <div class="term-line term-output">     准备开始实现！</div>
         <div class="term-blank"></div>
-        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/opsx:apply</span></div>
+        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/openspec-apply-change</span></div>
         <div class="term-line term-output">AI:  正在实现各项任务...</div>
         <div class="term-line term-success">     ✓ 1.1 创建主题上下文 Provider</div>
         <div class="term-line term-success">     ✓ 1.2 创建主题切换组件</div>
@@ -218,7 +221,7 @@
         <div class="term-line term-success">     ✓ 2.2 接入 localStorage</div>
         <div class="term-line term-output">     所有任务完成！</div>
         <div class="term-blank"></div>
-        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/opsx:archive</span></div>
+        <div class="term-line"><span class="term-prompt">You:</span> <span class="term-cmd">/openspec-archive-change</span></div>
         <div class="term-line term-output">AI:  已归档至 openspec/changes/archive/2026-03-10-add-dark-mode/</div>
         <div class="term-line term-success">     ✓ 规范已更新。准备好下一个功能！</div>
       </div>
@@ -256,7 +259,7 @@
       <div class="feature-card">
         <div class="card-icon">🔧</div>
         <h3>工具生态广泛</h3>
-        <p>提供 50 个工具集成目标，以技能或工具专属命令接入 Claude Code、Codex、Cursor、Devin 等工具</p>
+        <p>通过共享技能接入 Claude Code、Codex、Cursor、Devin 等工具，支持全局安装和项目安装</p>
       </div>
     </div>
     <div class="compare-section">
@@ -370,6 +373,6 @@
   updateBookAd();
 })();
 </script>
-<script src="script.js?v=1.15.0-ui1"></script>
+<script src="script.js?v=2.3.0-ui1"></script>
 </body>
 </html>
